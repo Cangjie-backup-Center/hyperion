@@ -1,0 +1,14 @@
+[dependencies]
+
+[package]
+  vendor = "Beijing Baolande Software Corporation"
+  cjc-version = "0.51.4"
+  name = "hyperion"
+  description = "Hyperion: A Tcp Transport Implementation"
+  version = "0.1.0"
+  compile-option = "-Woff all"
+  link-option = ""
+  output-type = "static"
+  src-dir = "src"
+  target-dir = "build"
+  package-configuration = {}

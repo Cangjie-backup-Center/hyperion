@@ -1,0 +1,28 @@
+[dependencies]
+
+[package]
+  vendor = "Beijing Baolande Software Corporation"
+  cjc-version = "0.51.4"
+  name = "objectpool_example"
+  description = "ObjectPool example"
+  version = "0.1.0"
+  compile-option = "-g -O0"
+  link-option = ""
+  output-type = "executable"
+  src-dir = "src"
+  target-dir = "build"
+  package-configuration = {}
+
+[target.x86_64-unknown-linux-gnu.bin-dependencies.package-option]
+  "hyperion_hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
+  "hyperion_hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
+  "hyperion_hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
+  "hyperion_hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
+  "hyperion_hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
+
+[target.x86_64-w64-mingw32.bin-dependencies.package-option]
+  "hyperion_hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
+  "hyperion_hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
+  "hyperion_hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
+  "hyperion_hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
+  "hyperion_hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"

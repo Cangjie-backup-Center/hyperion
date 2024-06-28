@@ -1,0 +1,31 @@
+[dependencies]
+
+[package]
+  vendor = "Beijing Baolande Software Corporation"
+  cjc-version = "0.51.4"
+  name = "benchmark_client"
+  description = "BenchMark client"
+  version = "0.1.0"
+  compile-option = "-O2"
+  link-option = ""
+  output-type = "executable"
+  src-dir = "src"
+  target-dir = "build"
+  package-configuration = {}
+  scripts = {}
+
+[target.x86_64-unknown-linux-gnu.bin-dependencies.package-option]
+  "hyperion_hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
+  "hyperion_hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
+  "hyperion_hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
+  "hyperion_hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
+  "hyperion_hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
+  "hyperion_hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
+
+[target.x86_64-w64-mingw32.bin-dependencies.package-option]
+  "hyperion_hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
+  "hyperion_hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
+  "hyperion_hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
+  "hyperion_hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
+  "hyperion_hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
+  "hyperion_hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
