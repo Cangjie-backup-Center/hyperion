@@ -5,7 +5,7 @@
   cjc-version = "0.51.4"
   name = "benchmark_client"
   description = "BenchMark client"
-  version = "0.1.0"
+  version = "1.0.0"
   compile-option = "-O2"
   link-option = ""
   output-type = "executable"

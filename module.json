@@ -3,7 +3,7 @@
   "organization": "Beijing Baolande Software Corporation",
   "name": "hyperion",
   "description": "Hyperion: A Tcp Transport Implementation",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "requires": {},
   "package_requires": {
     "path_option": [],

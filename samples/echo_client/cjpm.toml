@@ -5,7 +5,7 @@
   cjc-version = "0.51.4"
   name = "echo_client"
   description = "Echo client"
-  version = "0.1.0"
+  version = "1.0.0"
   compile-option = "-g -O0"
   link-option = ""
   output-type = "executable"
