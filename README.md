@@ -442,4 +442,4 @@ public class ClientHandler <: SingularMessageIoFilter {
 ## 4. 技术支持和建议
 
 hyperion项目由[北京宝兰德软件股份有限公司](https://www.bessystem.com)中间件团队实现并维护。 欢迎大家试用，并提供宝贵的意见和建议。<br>
-技术支持和意见反馈请提[Issue](https://gitee.com/HW-PLLAB/hyperion/issues)。<br>
+技术支持和意见反馈请提[Issue](https://gitcode.com/Cangjie-TPC/hyperion/issues)。<br>
