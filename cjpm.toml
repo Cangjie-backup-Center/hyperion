@@ -6,7 +6,7 @@
   name = "hyperion"
   description = "Hyperion: A Tcp Transport Implementation"
   version = "0.1.0"
-  compile-option = "-Woff all"
+  compile-option = ""
   link-option = ""
   output-type = "static"
   src-dir = "src"

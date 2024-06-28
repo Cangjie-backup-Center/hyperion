@@ -11,7 +11,7 @@
   },
   "foreign_requires": {},
   "output_type": "static",
-  "command_option": "-Woff all",
+  "command_option": "",
   "condition_option": {},
   "link_option": "",
   "package_configuration": {}
