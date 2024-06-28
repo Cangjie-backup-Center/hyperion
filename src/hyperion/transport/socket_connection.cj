@@ -172,21 +172,32 @@ public open class SocketConnection <: Connection {
 
             return count
         } catch (ex: SocketException | IOException) {
-            close(markInvalid: true)
-            logger.log(
-                LogLevel.ERROR,
-                "Failure to read message",
-                ex
-            )
-            throw TransportException("Failure to read message", ex)
+            if (!isClosed()) {
+                close(markInvalid: true)
+                logger.log(
+                    LogLevel.ERROR,
+                    "Failure to read message on connection ${this}",
+                    ex
+                )
+            } else {
+                if (logger.isDebugEnabled()) {
+                    logger.log(LogLevel.DEBUG, "Connection already closed: ${this}", ex)
+                }
+            }
+
+            throw TransportException("Failure to read message on connection ${this}", ex)
         } catch (ex: SocketTimeoutException) {
             // 未读到数据，保留连接
-            logger.log(
-                LogLevel.ERROR,
-                "Failure to read message",
-                ex
-            )
-            throw TransportException("Failure to read message", ex)
+            if (logger.isDebugEnabled()) {
+                logger.log(
+                    LogLevel.DEBUG,
+                    "SocketTimeoutException occured while read messsage on connection ${this}",
+                    ex
+                )
+            }
+
+            // 抛出原始的SocketTimeoutException
+            throw ex
         }
     }
 
@@ -225,21 +236,32 @@ public open class SocketConnection <: Connection {
 
             return count
         } catch (ex: SocketException | IOException) {
-            close(markInvalid: true)
-            logger.log(
-                LogLevel.ERROR,
-                "Failure to read message",
-                ex
-            )
-            throw TransportException("Failure to read message", ex)
+            if (!isClosed()) {
+                close(markInvalid: true)
+                logger.log(
+                    LogLevel.ERROR,
+                    "Failure to read message on connection ${this}",
+                    ex
+                )
+            } else {
+                if (logger.isDebugEnabled()) {
+                    logger.log(LogLevel.DEBUG, "Connection already closed: ${this}", ex)
+                }
+            }
+
+            throw TransportException("Failure to read message on connection ${this}", ex)
         } catch (ex: SocketTimeoutException) {
             // 未读到数据，保留连接
-            logger.log(
-                LogLevel.ERROR,
-                "Failure to read message",
-                ex
-            )
-            throw TransportException("Failure to read message", ex)
+            if (logger.isDebugEnabled()) {
+                logger.log(
+                    LogLevel.DEBUG,
+                    "SocketTimeoutException occured while read messsage on connection ${this}",
+                    ex
+                )
+            }
+
+            // 抛出原始的SocketTimeoutException
+            throw ex
         }
     }
 
@@ -291,13 +313,20 @@ public open class SocketConnection <: Connection {
 
             return totalRedCount
         } catch (ex: SocketException | SocketTimeoutException | IOException) {
-            close(markInvalid: true)
-            logger.log(
-                LogLevel.ERROR,
-                "Failure to read message",
-                ex
-            )
-            throw TransportException("Failure to read message", ex)
+            if (!isClosed()) {
+                close(markInvalid: true)
+                logger.log(
+                    LogLevel.ERROR,
+                    "Failure to read message on connection ${this}",
+                    ex
+                )
+            } else {
+                if (logger.isDebugEnabled()) {
+                    logger.log(LogLevel.DEBUG, "Connection already closed: ${this}", ex)
+                }
+            }
+
+            throw TransportException("Failure to read message on connection ${this}", ex)
         }
     }
 
@@ -380,13 +409,13 @@ public open class SocketConnection <: Connection {
                     logger.log(LogLevel.TRACE, "Close ${this}")
                 }
 
+                socket.close()
+
                 if (!listeners.isEmpty()) {
                     for (listener in listeners) {
                         listener.onClose()
                     }
                 }
-
-                socket.close()
             }
         } catch (ex: Exception) {
             // ignore

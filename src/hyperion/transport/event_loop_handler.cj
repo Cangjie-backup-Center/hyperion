@@ -157,8 +157,15 @@ public abstract class EventLoopHandler <: Runnable {
                     continue
                 }
             } catch (ex: Exception) {
-                logger.log(LogLevel.ERROR, "Connection closed: ${connection}", ex)
-                connection.close(markInvalid: true)
+                if (!connection.isClosed()) {
+                    logger.log(LogLevel.ERROR, "Connection closed: ${connection}", ex)
+                    connection.close(markInvalid: true)
+                } else {
+                    if (logger.isDebugEnabled()) {
+                        logger.log(LogLevel.DEBUG, "Connection already closed: ${connection}", ex)
+                    }
+                }
+
                 onConnectionReadException(ex)
                 return
             }

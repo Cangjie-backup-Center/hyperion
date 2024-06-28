@@ -122,7 +122,7 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
                 throw transportEx
             }
 
-            throw TransportException("Failure to create session", ex)
+            throw TransportException("Failure to create session, error: ${ex.message}", ex)
         }
     }
 
