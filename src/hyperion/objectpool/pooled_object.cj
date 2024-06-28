@@ -31,7 +31,11 @@ public open class PooledObject<T> <: Expirable & Hashable & Equatable<PooledObje
 
     private static let idGenerator = AtomicInt64(0)
 
-    private let borrowCount = AtomicInt64(0)
+    private let borrowCount = AtomicUInt64(0)
+
+    private let concurrentUseCount = AtomicUInt64(0)
+
+    private var lastBorrowCount = AtomicUInt64(0)
 
     private let expirableDelegate = ExpirableItem()
 
@@ -88,10 +92,11 @@ public open class PooledObject<T> <: Expirable & Hashable & Equatable<PooledObje
         return expirableDelegate.isExpired()
     }
 
+    @OverflowWrapping
     public override func hashCode(): Int64 {
         var hashCode = 37 * id
-        hashCode * valueHolder.hashCode()
-        hashCode * createTime.hashCode()
+        hashCode = hashCode + valueHolder.hashCode()
+        hashCode = hashCode + createTime.hashCode()
         return hashCode
     }
 
@@ -129,10 +134,28 @@ public open class PooledObject<T> <: Expirable & Hashable & Equatable<PooledObje
 
     public func allocate() {
         borrowCount.fetchAdd(1)
+        concurrentUseCount.fetchAdd(1)
         cancelExpireTime()
     }
 
     public func deallocate() {
-        setExpireTime()
+        concurrentUseCount.fetchSub(1)
+    }
+
+    /**
+     * 检测两个evict周期之间，连接是否空闲
+     */
+    public func checkIdleAndSetExpireTime(): Bool {
+        let idle = concurrentUseCount.load() == 0
+            && borrowCount.load() == lastBorrowCount.load()
+
+        if (idle) {
+            // 如果已经设置了超时时间，则沿用原来的超时时间
+            setExpireTimeIfAbsent()
+        } else {
+            lastBorrowCount.store(borrowCount.load())
+        }
+
+        return idle
     }
 }

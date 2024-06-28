@@ -40,28 +40,6 @@ import hyperion.logadapter.LogLevel
 public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatable<T> {
     protected static let logger = LoggerFactory.getLogger("objectpool")
 
-    private static let CREATE_ACTION = "Create"
-
-    private static let BORROW_ACTION = "Borrow"
-
-    private static let RETURN_ACTION = "Return"
-
-    private static let DESTORY_ACTION = "Destory"
-
-    private static let TEST_ON_CREATE = "testOnCreate failures"
-
-    private static let TEST_ON_BORROW = "testOnBorrow failures"
-
-    private static let TEST_ON_RETURN = "testOnReturn failures"
-
-    private static let TEST_WHILTE_IDLE = "testWhileIdle failures"
-
-    private static let EXPIRATION = "expiration"
-
-    private static let INVALIDATION = "invalidation"
-
-    private static let POOL_CLOSED = "pool is closed"
-
     private let poolConfig: PoolConfig
 
     private let objectFactory: PooledObjectFactory<T>
@@ -152,7 +130,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
                 created = true
                 allObjects.put(pooledObj.value, pooledObj)
 
-                logPoolAction(pooledObj, CREATE_ACTION)
+                logPoolAction(pooledObj, PoolActions.CREATE_ACTION)
                 return pooledObj
             }
 
@@ -173,6 +151,8 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
             } else {
                 idleObjects.append(pooledObj)
             }
+
+            idleObjectsMonitor.notify()
         }
     }
 
@@ -233,10 +213,10 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
                 if (valid) {
                     pooledObj.allocate()
-                    logPoolAction(pooledObj, BORROW_ACTION)
+                    logPoolAction(pooledObj, PoolActions.BORROW_ACTION)
                     return pooledObj.value
                 } else {
-                    destoryObject(pooledObj, TEST_ON_BORROW)
+                    destoryObject(pooledObj, PoolActions.TEST_ON_BORROW)
                 }
             }
 
@@ -245,7 +225,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
                 var createdObj = create()
                 if (let Some(pooledObj) <- createdObj) {
                     pooledObj.allocate()
-                    logPoolAction(pooledObj, BORROW_ACTION)
+                    logPoolAction(pooledObj, PoolActions.BORROW_ACTION)
                     return pooledObj.value
                 }
             }
@@ -271,10 +251,10 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
                     if (valid) {
                         pooledObj.allocate()
-                        logPoolAction(pooledObj, BORROW_ACTION)
+                        logPoolAction(pooledObj, PoolActions.BORROW_ACTION)
                         return pooledObj.value
                     } else {
-                        destoryObject(pooledObj, TEST_ON_BORROW)
+                        destoryObject(pooledObj, PoolActions.TEST_ON_BORROW)
                     }
                 }
 
@@ -295,7 +275,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
             pooledObj.deallocate()
 
             if (closed.load()) {
-                destoryObject(pooledObj, POOL_CLOSED)
+                destoryObject(pooledObj, PoolActions.POOL_CLOSED)
                 return
             }
 
@@ -315,9 +295,9 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
                     idleObjectsMonitor.notify()
                 }
 
-                logPoolAction(pooledObj, RETURN_ACTION)
+                logPoolAction(pooledObj, PoolActions.RETURN_ACTION)
             } else {
-                destoryObject(pooledObj, TEST_ON_RETURN)
+                destoryObject(pooledObj, PoolActions.TEST_ON_RETURN)
             }
         } else {
             throw PoolException("Returned object not belongs to this pool")
@@ -332,7 +312,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
      */
     public func invalidateObject(obj: T): Unit {
         if (let Some(pooledObj) <- allObjects.get(obj)) {
-            destoryObject(pooledObj, INVALIDATION)
+            destoryObject(pooledObj, PoolActions.INVALIDATION)
 
             if (activeCount.load() < poolConfig.minActiveSize) {
                 addObject()
@@ -348,7 +328,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
     public func invalidateAll(): Unit {
         synchronized(idleObjectsMonitor) {
             while (let Some(pooledObj) <- idleObjects.popFirst()) {
-                destoryObject(pooledObj, INVALIDATION)
+                destoryObject(pooledObj, PoolActions.INVALIDATION)
             }
         }
 
@@ -358,7 +338,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
         }
 
         for (pooledObj in removeEntries) {
-            destoryObject(pooledObj, INVALIDATION)
+            destoryObject(pooledObj, PoolActions.INVALIDATION)
         }
     }
 
@@ -367,7 +347,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
      */
     private func destoryObject(pooledObj: PooledObject<T>, cause: String) {
         if (let Some(pooledObj) <- allObjects.remove(pooledObj.value)) {
-            logPoolAction(pooledObj, DESTORY_ACTION, cause)
+            logPoolAction(pooledObj, PoolActions.DESTORY_ACTION, cause)
 
             objectFactory.destoryObject(pooledObj)
             activeCount.fetchSub(1)
@@ -396,12 +376,14 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
         synchronized(idleObjectsMonitor) {
             for (idleObject in idleObjects) {
+                let idle = idleObject.checkIdleAndSetExpireTime()
+
                 if (poolConfig.testWhileIdle && !objectFactory.validObject(idleObject)) {
                     invalidEntries.append(idleObject)
                     continue
                 }
 
-                if (idleObject.isExpired() && idleObjects.size - expireEntries.size > poolConfig.minActiveSize) {
+                if ((idle && idleObject.isExpired()) && idleObjects.size - expireEntries.size > poolConfig.minActiveSize) {
                     expireEntries.append(idleObject)
                 }
             }
@@ -410,11 +392,11 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
         }
 
         for (removeObj in invalidEntries) {
-            destoryObject(removeObj, TEST_WHILTE_IDLE)
+            destoryObject(removeObj, PoolActions.TEST_WHILTE_IDLE)
         }
 
         for (removeObj in expireEntries) {
-            destoryObject(removeObj, EXPIRATION)
+            destoryObject(removeObj, PoolActions.EXPIRATION)
         }
 
         // 保证最小活跃连接数

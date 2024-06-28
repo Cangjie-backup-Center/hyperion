@@ -26,6 +26,7 @@ package hyperion.transport
 from std import time.{Duration, DurationExtension}
 import hyperion.objectpool.ObjectPool
 import hyperion.objectpool.GenericObjectPool
+import hyperion.objectpool.NonExclusiveObjectPool
 import hyperion.objectpool.PoolConfig
 import hyperion.threadpool.ThreadPool
 
@@ -72,6 +73,17 @@ public open class ClientEndpointConfig <: TcpSocketOptions {
         }
         set(value) {
             this.waitConnectionTimeoutVal = value
+        }
+    }
+
+    private var useNonExclusiveObjectPoolVal: Bool = false
+
+    public mut prop useNonExclusiveObjectPool: Bool {
+        get() {
+            return useNonExclusiveObjectPoolVal
+        }
+        set(value) {
+            this.useNonExclusiveObjectPoolVal = value
         }
     }
 
@@ -159,6 +171,7 @@ public open class ClientEndpointConfig <: TcpSocketOptions {
 }
 
 public open class ClientTcpEndpoint <: AbstractEndPoint {
+    protected static let logger = LoggerFactory.getLogger("transport")
     private let connectionConfig: ClientEndpointConfig
     private let connectionPool: ObjectPool<Connection>
     private let socketConnFactory: ClientSocketConnectionFactory
@@ -167,11 +180,17 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
         super(threadPool)
         this.connectionConfig = connectionConfig
         this.socketConnFactory = ClientSocketConnectionFactory(connectionConfig, ioFilterChain, threadPool)
-        this.connectionPool = GenericObjectPool<Connection>(
-            connectionConfig.getPoolConfig(),
-            socketConnFactory
-        )
+        this.connectionPool = getObjectPool(connectionConfig, socketConnFactory)
         this.socketConnFactory.setConnectionPool(connectionPool)
+    }
+
+    private static func getObjectPool(connectionConfig: ClientEndpointConfig,
+        socketConnFactory: PooledObjectFactory<Connection>): ObjectPool<Connection> {
+        if (connectionConfig.useNonExclusiveObjectPool) {
+            return NonExclusiveObjectPool<Connection>(connectionConfig.getPoolConfig(), socketConnFactory)
+        } else {
+            return GenericObjectPool<Connection>(connectionConfig.getPoolConfig(), socketConnFactory)
+        }
     }
 
     public func setConnectionInitializer(connInitializer: ConnectionInitializer) {
@@ -191,6 +210,7 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
 
             return DefaultSession(conn, filterChain)
         } catch (ex: Exception) {
+            logger.error(ex.message, ex)
             if (let Some(transportEx) <- ex as TransportException) {
                 throw transportEx
             }
