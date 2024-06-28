@@ -39,6 +39,8 @@ public class IoFilterContext {
      */
     private var outMessages: LinkedList<Any> = LinkedList<Any>()
 
+    private var readCompletion: ?ReadCompletion = None
+
     private var writePromise: ?WritePromise = None
 
     public func exceptionCaught(exception: Exception) {
@@ -55,6 +57,14 @@ public class IoFilterContext {
 
     public func clearException(): Unit {
         this.exception = None
+    }
+
+    public func setReadCompletion(readCompletion: ReadCompletion): Unit {
+        this.readCompletion = readCompletion
+    }
+
+    public func getReadCompletion(): ?ReadCompletion {
+        return this.readCompletion
     }
 
     public func setWritePromise(writePromise: WritePromise): Unit {
@@ -274,11 +284,9 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func inbound(session: Session, message: Any): ArrayList<Any> {
+    public func inbound(context: IoFilterContext, session: Session, message: Any): ArrayList<Any> {
         var inMessages = ArrayList<Any>()
         inMessages.append(message)
-
-        let context = IoFilterContext()
         return inbound(context, session, inMessages)
     }
 

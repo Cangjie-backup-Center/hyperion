@@ -61,6 +61,12 @@ public interface Connection <: Resource & Expirable & Equatable<Connection> & Ha
 
     func readFully(buffer: ByteBuffer): Int64
 
+    func getReadCompletionHandler(): ?ReadCompletionHandler
+
+    func addReadCompletionListener(completionListener: ReadCompletionListener): Unit
+
+    func removeReadCompletionHandler(): Unit
+
     func flush(): Unit
 
     func markInvalid(): Unit

@@ -59,6 +59,8 @@ public open class SocketConnection <: Connection {
 
     private let writeLock = ReentrantMutex()
 
+    private let readCompletionHandler = AtomicOptionReference<ReadCompletionHandler>()
+
     private let writeEventLoop = AtomicOptionReference<WriteEventLoopHandler>()
 
     private var closed = false
@@ -124,6 +126,37 @@ public open class SocketConnection <: Connection {
     public func addListener(listener: ConnectionLister): Unit {
         checkOpen()
         listeners.append(listener)
+    }
+
+    public func getReadCompletionHandler(): ?ReadCompletionHandler {
+        return readCompletionHandler.load()
+    }
+
+    private func createOrLoadReadCompletionHandler(): ReadCompletionHandler {
+        if (let Some(handler) <- readCompletionHandler.load()) {
+            return handler
+        }
+
+        var handler = ReadCompletionHandler()
+        if (readCompletionHandler.compareAndSwap(None, handler)) {
+            return handler
+        } else {
+            return readCompletionHandler.load().getOrThrow(
+                {
+                     => return TransportException("Failure to obtain ReadCompletionHandler")
+                }
+            )
+        }
+    }
+
+    public func addReadCompletionListener(completionListener: ReadCompletionListener): Unit {
+        createOrLoadReadCompletionHandler().addListener(completionListener)
+    }
+
+    public func removeReadCompletionHandler() {
+        if (let Some(handler) <- readCompletionHandler.load()) {
+            readCompletionHandler.compareAndSwap(handler, None)
+        }
     }
 
     public func realWrite(buffer: Array<Byte>): Unit {

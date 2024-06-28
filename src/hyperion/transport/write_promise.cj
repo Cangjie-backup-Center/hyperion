@@ -33,7 +33,9 @@ public interface WriteActionListener {
 }
 
 /**
-  * 跟踪写数据操作是否成功
+  * 跟踪写数据操作是否成功。
+  *
+  * 每个请求使用一个单独的WritePromise，不能多请求共享使用。
   */
 public class WritePromise {
     private var success: ?Bool = None
@@ -152,12 +154,10 @@ public class WritePromise {
      * 写入之前回调
      */
     public func beforeWrite(): Unit {
-        if (calledBeforeWrite.compareAndSwap(false, true)) {
-            // 避免重复调用callback
-            if (listeners.size > 0) {
-                for (listener in listeners) {
-                    listener.beforeWrite()
-                }
+        if (listeners.size > 0 && calledBeforeWrite.compareAndSwap(false, true)) {
+            // 因每个请求使用一个单独的WritePromise，不能多请求共享使用，应避免重复调用callback
+            for (listener in listeners) {
+                listener.beforeWrite()
             }
         }
     }

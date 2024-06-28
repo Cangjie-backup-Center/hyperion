@@ -93,10 +93,18 @@ public abstract class EventLoopHandler <: Runnable {
         var readCount = 0
         var soTimeoutTimes = 0
         var startReadingTime = DateTime.now()
+        var readCompletion: ?ReadCompletion = None
         while (readCount != -1) {
             try {
                 checkMessageComplete(byteBuffer, status)
                 if (status.completed) {
+                    /*
+                     * 读完报文之后的回调，用于执行需要和读报文的顺序保持一致的操作。
+                     * 例如： Redis的响应报文和发送的Redis命令的顺序需要保持一致。
+                     */
+                    if (let Some(completionHandler) <- connection.getReadCompletionHandler()) {
+                        readCompletion = completionHandler.readCompletion()
+                    }
 
                     // 放入线程池，读取和处理下一条消息
                     threadPool.addTask(this)
@@ -174,9 +182,16 @@ public abstract class EventLoopHandler <: Runnable {
         byteBuffer.flip()
 
         try {
-            let results = session.onMessageRead(byteBuffer)
-            if (!results.isEmpty()) {
-                processMessage(results)
+            if (let Some(readCompletion) <- readCompletion) {
+                let results = session.onMessageRead(byteBuffer, readCompletion)
+                if (!results.isEmpty()) {
+                    processMessage(results)
+                }
+            } else {
+                let results = session.onMessageRead(byteBuffer)
+                if (!results.isEmpty()) {
+                    processMessage(results)
+                }
             }
         } catch (ex: Exception) {
             logger.log(LogLevel.ERROR, "Failure to process inbound message on ${connection}", ex)

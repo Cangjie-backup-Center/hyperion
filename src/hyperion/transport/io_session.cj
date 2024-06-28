@@ -98,6 +98,13 @@ public interface IoSession <: Session {
     func onMessageRead(buffer: ByteBuffer): ArrayList<Any>
 
     /**
+     * 读消息
+     *
+     * @throws TransportException
+     */
+    func onMessageRead(buffer: ByteBuffer, readCompletion: ReadCompletion): ArrayList<Any>
+
+    /**
      * 处理在连接上读原始数据的异常
      *
      */
@@ -272,7 +279,14 @@ public open class DefaultIoSession <: DefaultSession & IoSession {
 
     public open func onMessageRead(buffer: ByteBuffer): ArrayList<Any> {
         checkStatus()
-        return filterChain.inbound(this, buffer)
+        let context = IoFilterContext()
+        return filterChain.inbound(context, this, buffer)
+    }
+
+    public open func onMessageRead(buffer: ByteBuffer, readCompletion: ReadCompletion): ArrayList<Any> {
+        let context = IoFilterContext()
+        context.setReadCompletion(readCompletion)
+        return filterChain.inbound(context, this, buffer)
     }
 
     /**
