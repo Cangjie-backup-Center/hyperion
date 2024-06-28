@@ -93,9 +93,9 @@ public func logMessage(msg: String) {
 public class UseConnectionTask <: Runnable {
     private static let mutex = ReentrantMutex()
 
-    private let connectionPool: GenericObjectPool<MyConnection>
+    private let connectionPool: ObjectPool<MyConnection>
 
-    public init(connectionPool: GenericObjectPool<MyConnection>) {
+    public init(connectionPool: ObjectPool<MyConnection>) {
         this.connectionPool = connectionPool
     }
 
@@ -120,9 +120,9 @@ public class MyConnection <: Hashable & Equatable<MyConnection> & ToString {
 
     private let invalidated = AtomicBool(false)
 
-    private let connectionPool: GenericObjectPool<MyConnection>
+    private let connectionPool: ObjectPool<MyConnection>
 
-    public init(connectionPool: GenericObjectPool<MyConnection>) {
+    public init(connectionPool: ObjectPool<MyConnection>) {
         this.connectionPool = connectionPool
         id = idGenerator.fetchAdd(1)
         logMessage("Create {MyConnection: ${id}}")
@@ -171,6 +171,7 @@ public class MyConnection <: Hashable & Equatable<MyConnection> & ToString {
         return "{MyConnection: ${id}}"
     }
 
+    @OverflowWrapping
     public override func hashCode(): Int64 {
         var hashCode = 53 * id
         return hashCode
@@ -186,12 +187,12 @@ public class MyConnection <: Hashable & Equatable<MyConnection> & ToString {
 }
 
 public class MyConnectionFactory <: PooledObjectFactory<MyConnection> {
-    private var connectionPool: ?GenericObjectPool<MyConnection> = None
+    private var connectionPool: ?ObjectPool<MyConnection> = None
 
     public init() {
     }
 
-    public func setConnectionPool(connectionPool: GenericObjectPool<MyConnection>) {
+    public func setConnectionPool(connectionPool: ObjectPool<MyConnection>) {
         this.connectionPool = connectionPool
     }
 
