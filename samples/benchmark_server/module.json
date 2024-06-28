@@ -1,0 +1,25 @@
+{
+  "cjc_version": "0.45.2",
+  "organization": "Beijing Baolande Software Corporation",
+  "name": "benchmark_server",
+  "description": "BenchMark server",
+  "version": "0.1.0",
+  "requires": {},
+  "package_requires": {
+    "package_option": {
+      "hyperion_hyperion.buffer": "../../build/release/hyperion/hyperion.buffer.cjo",
+      "hyperion_hyperion.logadapter": "../../build/release/hyperion/hyperion.logadapter.cjo",
+      "hyperion_hyperion.objectpool": "../../build/release/hyperion/hyperion.objectpool.cjo",
+      "hyperion_hyperion.threadpool": "../../build/release/hyperion/hyperion.threadpool.cjo",
+      "hyperion_hyperion.transport": "../../build/release/hyperion/hyperion.transport.cjo",
+      "hyperion_hyperion.transport.server": "../../build/release/hyperion/hyperion.transport.server.cjo"
+    },
+    "path_option": []
+  },
+  "foreign_requires": {},
+  "output_type": "executable",
+  "command_option": "-O2",
+  "condition_option": {},
+  "link_option": "",
+  "package_configuration": {}
+}
