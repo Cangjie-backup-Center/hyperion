@@ -1,2 +1,369 @@
-# hyperion
+# Hyperion: 一个支持自定义编解码器的TCP通信框架
 
+## 特性
+1. 支持自定义编解码器
+2. 高效的ByteBuffer实现，降低请求处理过程中数据拷贝
+3. 自带连接池支持，支持连接重建、连接空闲超时
+4. 易于扩展，可以积木式添加IoFilter处理入栈、出栈消息
+
+## 组件
+1. hyperion.buffer： 支持扩容的ByteBuffer实现
+2. hyperion.logadapter：支持打印异常堆栈的日志实现，可以适配第三方日志系统
+3. hyperion.objectpool：对象池实现
+4. hyperion.threadpool：线程池实现
+5. hyperion.transport：支持自定义编解码器的TCP通信框架
+
+Redis仓颉语言客户端SDK：[redis-sdk](https://gitee.com/HW-PLLAB/redis-sdk/)项目使用了该TCP框架，并实现了RESP2、RESP3协议的编解码。<br>
+ActiveMQ仓颉语言客户端SDK：[acitvemq4cj](https://gitee.com/HW-PLLAB/acivemq4cj-client/)项目使用了该TCP框架。<br>
+
+## 1. 编译和测试
+工程目录结构<br>
+```shell
+|---samples  使用Hyperion TCP框架的示例目录
+|---src      Hyperion TCP框架的源码目录
+|---module.json
+|---README.md
+```
+
+### 1.1 编译步骤
+清理工程，在工程根目录下运行：<br>
+`$> cjpm clean`
+
+编译工程，在工程根目录下运行：<br>
+`$> cjpm build`
+
+编译的静态库位于：<br>
+`build/release/hyperion/hyperion.buffer.cjo`<br>
+`build/release/hyperion/hyperion.logadapter.cjo`<br>
+`build/release/hyperion/hyperion.objectpool.cjo`<br>
+`build/release/hyperion/hyperion.threadpool.cjo`<br>
+`build/release/hyperion/hyperion.transport.cjo`<br>
+
+### 1.2 单元测试
+在工程根目录下运行：<br>
+`$> cjpm test`
+
+### 1.3 运行示例程序
+编译服务端示例程序，在samples/echo_server目录下运行：<br>
+`$> cjpm build`
+
+启动服务端，在samples/echo_server目录下运行：<br>
+`$>./build/release/bin/main`
+
+编译客户端示例程序，在samples/echo_client目录下运行：<br>
+`$> cjpm build`
+
+启动服务端，在samples/echo_client目录下运行：<br>
+`$>./build/release/bin/main`
+
+## 2. 架构
+
+### 2.1 Hyperion TCP框架的架构
+Hyperion TCP框架的架构图如下：<br>
+![Local Image](./docs/images/hyperion_tcp.png)
+
+#### MessageCompletedHandler接口
+用于判断消息的报文是否读取完整，提供如下方法：<br>
+func messageCompleted(buffer: ByteBuffer, status: MessageCompletedStatus): Unit<br>
+
+#### Session接口
+单向会话接口，可以向对端发送消息<br>
+
+#### IoSession接口
+双向会话接口，可以从对端收取消息，也可以向对端发送消息<br>
+
+#### IoFilter接口
+对TCP框架客户端或者服务端的入栈消息、出栈消息进行加工，提供如下方法：<br>
+func inboundMessage(context: IoFilterContext, session: Session, inMessages: Array&lt;Any&gt;>): Unit<br>
+func outboundMessage(context: IoFilterContext, session: Session, outMessages: Array&lt;Any&gt;): Unit<br>
+
+#### IoFilterChain类
+由IoFilter串联而成的链表<br>
+
+#### Connection接口
+TCP框架客户端和服务端之间建立的连接<br>
+
+#### ConnectionInitializer接口
+用于客户端和服务端初始化TCP连接，提供如下方法：<br>
+func initialize(session: Session): Unit
+
+#### EventLoopHandler类
+TCP框架客户端或者服务端的事件处理器，循环处理入栈消息，并按需要将消息出栈<br>
+
+#### TcpEndpoint类
+TCP框架服务端实现<br>
+
+#### ClientTcpEndpoint类
+TCP框架客户端实现，服务端支持非Hyperion TCP框架的服务端<br>
+
+### 2.1 Hyperion TCP框架编解码模块的架构图
+Hyperion TCP框架的的编解码模块的架构图如下：<br>
+![Local Image](./docs/images/hyperion_codec.png)
+
+#### ProtocolEncoder接口
+编码器接口
+
+#### ProtocolDecoder接口
+解码器接口
+
+#### ProtocolCodecFilter类
+一对编码器、解码器的组合，实现了IoFilter接口
+
+#### StringToByteMessageEncoder
+字符串编码器
+
+#### ByteToStringMessageDecoder
+字符串解码器
+
+#### LengthBasedFrameEncoder
+带长度的报文编码器
+
+#### LengthBasedFrameDecoder
+带长度的报文解码器
+
+
+## 3. 在工程中使用Hyperion TCP框架
+
+### 3.1 导入Hyperion TCP框架的静态库
+在工程的module.json中引入Hyperion TCP框架的静态库：<br>
+```
+  "package_requires": {
+    "package_option": {
+      "hyperion_hyperion.buffer": "${path_to_hyperion_project}/build/release/hyperion/hyperion.buffer.cjo",
+      "hyperion_hyperion.logadapter": "${path_to_hyperion_project}/build/release/hyperion/hyperion.logadapter.cjo",
+      "hyperion_hyperion.objectpool": "${path_to_hyperion_project}/build/release/hyperion/hyperion.objectpool.cjo",
+      "hyperion_hyperion.threadpool": "${path_to_hyperion_project}/build/release/hyperion/hyperion.threadpool.cjo",
+      "hyperion_hyperion.transport": "${path_to_hyperion_project}/build/release/hyperion/hyperion.transport.cjo"
+    },
+    "path_option": []
+  },
+```
+
+### 3.2 TCP框架客户端和服务端支持的配置
+客户端和服务端都支持的配置：<br>
+
+| TcpSocketOptions类的属性                              | 作用                      |
+|-------------------------------------------------------|---------------------------|
+| prop port: UInt16                                     | 设置TCP服务端的监听端口   |
+| prop receiveBufferSize: ?Int64                        | 接收缓冲区大小            |
+| prop receiveBufferSize: ?Int64                        | 接收缓冲区大小            |
+| prop sendBufferSizeVal: ?Int64                        | 发送缓冲区大小            |
+| prop noDelay: ?Bool                                   | TCP_NODELAY选项           |
+| prop linger: ?Duration                                | SO_LINGER选项             |
+| prop readTimeout: ?Duration                           | Socket读超时时间          |
+| prop writeTimeout: ?Duration                          | Socket写超时时间          |
+| prop idleTimeout: Duration                            | 连接空闲超时时间          |
+
+服务端特有的配置：<br>
+
+| EndpointConfig类的属性                                | 作用                      |
+|-------------------------------------------------------|---------------------------|
+| prop address: String                                  | 设置TCP服务端的监听地址   |
+| prop backlogSize: ?Int64                              | backlog队列大小           |
+| prop reuseAddress: ?Bool                              | SO_REUSE_ADDR选项         |
+| prop sendBufferSizeVal: ?Int64                        | 发送缓冲区大小            |
+| prop reusePort: ?Bool                                 | SO_REUSE_PORT选项         |
+| prop acceptTimeout: ?Duration                         | Accept超时时间            |
+
+
+客户端特有的配置：<br>
+
+| ClientEndpointConfig类的属性                          | 作用                      |
+|-------------------------------------------------------|---------------------------|
+| prop host: String                                     | 设置TCP服务端的监听地址   |
+| prop minConnections: Int64                            | 连接池的最小连接数        |
+| prop maxConnections: Int64                            | 连接池的最大连接数        |
+| prop waitConnectionTimeout: Duration                  | 等待连接超时时间          |
+
+
+### 3.3 实现一个回写消息的服务端
+#### 3.3.1 需求
+需求： 回写客户端发送过来的字符串消息<br>
+传输报文：4字节的字符串二进制数组长度+字符串的二进制数组<br>
+
+|  长度  | 说明                 |
+|------|--------------------|
+| 4字节 | 使用utf8编码的字符串的Byte数组的长度|
+| n字节 | 使用utf8编码的字符串的Byte数组|
+
+#### 3.3.2 服务定义
+编写一个回写字符串消息的服务：
+```
+public class EchoService {
+
+    public func processMessage(message: String) {
+        return message
+    }
+
+}
+```
+
+#### 3.3.3 实现编解码和调用服务的IoFilter
+编写一个IoFilter，将入栈消息交给EchoService处理：
+```
+public class EchoHanlder <: SingularMessageIoFilter {
+
+    private let service = EchoService()
+
+    /**
+     * 处理入栈消息
+     */
+    public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
+        if (let Some(text) <- inMessage as String) {
+            println("Received Message: ${text}")
+            // 调用业务处理逻辑
+            let result = service.processMessage(text)
+            context.offerMessage(result)
+        } else {
+            let exception = Exception("Only accept string message")
+            context.exceptionCaught(exception)
+        }
+    }
+
+    /**
+     *  处理出栈消息
+     */
+    public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
+        // 转交给下一个IoFilter处理
+        context.offerMessage(outMessage)
+    }
+
+    public func toString() {
+        return "EchoHanlder"
+    }
+}
+```
+编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，我可以直接选用ByteAndStringCodec<br>
+编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，我可以直接选用LengthBasedFrameCodec<br>
+
+#### 3.3.4 编写TCP服务端
+编写服务端，并添加编解码和调用服务使用的IoFilter：
+```
+    let config = EndpointConfig()
+    config.address = "127.0.0.1"
+    config.port = 8090
+
+    // 服务端使用的线程池
+    let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)
+    // 创建服务端Endpoint
+    let tcpEndpoint = TcpEndpoint(config, threadPool)
+
+    // 使用4字节记录报文长度的编解码器
+    let lengthFrameEncoder = LengthBasedFrameEncoder(4)
+    let lengthFrameDecoder = LengthBasedFrameDecoder(4)
+    // 判断报文是否包含完整消息的MessageCompletedHandler
+    tcpEndpoint.setMessageCompletedHandler(lengthFrameDecoder)
+    // 解析报文长度的IoFilter
+    tcpEndpoint.addFilter(LengthBasedFrameCodec(lengthFrameEncoder, lengthFrameDecoder))
+    // 字符串和二进制数组转换的IoFilter
+    tcpEndpoint.addFilter(ByteAndStringCodec())
+    // 调用服务的IoFilter
+    tcpEndpoint.addFilter(EchoHanlder())
+
+    // 启动服务端Endpoint
+    tcpEndpoint.start()
+```
+
+### 3.4 实现一个收发字符串消息的客户端
+#### 3.4.1 需求
+需求： 向服务端发送字符串，并收取字符串响应<br>
+传输报文：4字节的字符串二进制数组长度+字符串的二进制数组<br>
+
+|  长度  | 说明                 |
+|------|--------------------|
+| 4字节 | 使用utf8编码的字符串的Byte数组的长度|
+| n字节 | 使用utf8编码的字符串的Byte数组|
+
+
+#### 3.4.2 实现编解码和调用服务的IoFilter
+编写一个IoFilter，将收取到的消息放入队列中，以便后续获取使用：
+```
+public class ClientHandler <: SingularMessageIoFilter {
+    private let messages = BlockingQueue<String>()
+
+    public func takeMessage(): String {
+        return messages.dequeue()
+    }
+
+    public func takeMessage(timeout: Duration): ?String {
+        return messages.dequeue(timeout)
+    }
+
+    /**
+     * 处理入栈消息
+     */
+    public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
+        if (let Some(text) <- inMessage as String) {
+            // 添加到队列messages中，不再交给下一个IoFilter处理
+            messages.enqueue(text)
+        } else {
+            let exception = Exception("Only accept string message")
+            context.exceptionCaught(exception)
+        }
+    }
+
+    /**
+     *  处理出栈消息
+     */
+    public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
+        if (let Some(text) <- outMessage as String) {
+            // 直接发给下个IoFilter处理
+            context.offerMessage(text)
+        } else {
+            let exception = Exception("Only accept string message")
+            context.exceptionCaught(exception)
+        }
+    }
+
+    public func toString() {
+        return "ClientHanlder"
+    }
+}
+```
+编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，我可以直接选用ByteAndStringCodec<br>
+编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，我可以直接选用LengthBasedFrameCodec<br>
+
+#### 3.4.3 编写TCP客户端
+编写服务端，并添加编解码和调用服务使用的IoFilter：
+```
+    let config = ClientEndpointConfig()
+    config.host = "127.0.0.1"
+    config.port = 8090
+
+    // 客户端使用的线程池
+    let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)
+    // 创建客户端Endpoint
+    let tcpEndpoint = ClientTcpEndpoint(config, threadPool)
+
+    // 使用4字节记录报文长度的编解码器
+    let lengthFrameEncoder = LengthBasedFrameEncoder(4)
+    let lengthFrameDecoder = LengthBasedFrameDecoder(4)
+    // 判断报文是否包含完整消息的MessageCompletedHandler
+    tcpEndpoint.setMessageCompletedHandler(lengthFrameDecoder)
+    // 解析报文长度的IoFilter
+    tcpEndpoint.addFilter(LengthBasedFrameCodec(lengthFrameEncoder, lengthFrameDecoder))
+    // 字符串和二进制数组转换的IoFilter
+    tcpEndpoint.addFilter(ByteAndStringCodec())
+    // 接收消息并缓存消息到队列中的IoFilter
+    let clientHandler = ClientHandler()
+    tcpEndpoint.addFilter(clientHandler)
+     // 启动客户端Endpoint
+    tcpEndpoint.start()
+
+    // 创建会话，并使用会话发送消息
+    try (session = tcpEndpoint.createSession()) {
+        // 发送消息，并收取对应的响应
+        for (i in 1..=100) {
+            let message = "Message${i}"
+            println("Send message: ${message}")
+            session.writeAndFlushMessage(message)
+            let receiveMsg = clientHandler.takeMessage()
+            println("Client receive message: ${receiveMsg}")
+        }
+    }
+```
+
+## 4. 技术支持和建议
+
+hyperion项目由[北京宝兰德软件股份有限公司](https://www.bessystem.com)中间件团队实现并维护。 欢迎大家试用，并提供宝贵的意见和建议。<br>
+技术支持和意见反馈请提[Issue](https://gitee.com/HW-PLLAB/hyperion/issues)。<br>

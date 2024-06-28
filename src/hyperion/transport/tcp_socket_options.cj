@@ -1,0 +1,124 @@
+/**
+ * Copyright 2024 Beijing Baolande Software Corporation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Runtime Library Exception to the Apache 2.0 License:
+ *
+ * As an exception, if you use this Software to compile your source code and
+ * portions of this Software are embedded into the binary product as a result,
+ * you may redistribute such product without providing attribution as would
+ * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
+ */
+
+package hyperion.transport
+
+from std import time.{Duration, DurationExtension}
+
+public open class TcpSocketOptions {
+
+    //监听端口
+    private var portVal: UInt16 = 0
+
+    public mut prop port: UInt16 {
+        get() {
+            portVal
+        }
+        set(v) {
+            this.portVal = v
+        }
+    }
+
+    //接收缓冲区
+    private var receiveBufferSizeVal: ?Int64 = None
+
+    public mut prop receiveBufferSize: ?Int64 {
+        get() {
+            receiveBufferSizeVal
+        }
+        set(v) {
+            this.receiveBufferSizeVal = v
+        }
+    }
+
+    //发送缓冲区
+    private var sendBufferSizeVal: ?Int64 = None
+
+    public mut prop sendBufferSize: ?Int64 {
+        get() {
+            sendBufferSizeVal
+        }
+        set(v) {
+            this.sendBufferSizeVal = v
+        }
+    }
+
+    //TCP_NODELAY Option
+    private var noDelayVal: ?Bool = None
+
+    public mut prop noDelay: ?Bool {
+        get() {
+            noDelayVal
+        }
+        set(v) {
+            this.noDelayVal = v
+        }
+    }
+
+    private var lingerVal: ?Duration = None
+
+    public mut prop linger: ?Duration {
+        get() {
+            lingerVal
+        }
+        set(v) {
+            this.lingerVal = v
+        }
+    }
+
+    // 读超时时间
+    private var readTimeoutVal: ?Duration = None
+
+    public mut prop readTimeout: ?Duration {
+        get() {
+            readTimeoutVal
+        }
+        set(v) {
+            this.readTimeoutVal = v
+        }
+    }
+
+    // 写超时时间
+    private var writeTimeoutVal: ?Duration = None
+
+    public mut prop writeTimeout: ?Duration {
+        get() {
+            writeTimeoutVal
+        }
+        set(v) {
+            this.writeTimeoutVal = v
+        }
+    }
+
+    // 连接空闲超时时间
+    private var idleTimeoutVal: ?Duration = None
+
+    public mut prop idleTimeout: ?Duration {
+        get() {
+            idleTimeoutVal
+        }
+        set(v) {
+            this.idleTimeoutVal = v
+        }
+    }
+}

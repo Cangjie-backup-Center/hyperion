@@ -1,0 +1,213 @@
+/**
+ * Copyright 2024 Beijing Baolande Software Corporation
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ * Runtime Library Exception to the Apache 2.0 License:
+ *
+ * As an exception, if you use this Software to compile your source code and
+ * portions of this Software are embedded into the binary product as a result,
+ * you may redistribute such product without providing attribution as would
+ * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
+ */
+
+package hyperion.transport
+
+from std import collection.concurrent.BlockingQueue
+from std import collection.concurrent.ConcurrentHashMap
+from std import sync.AtomicBool
+from std import sync.ReentrantMutex
+import hyperion.logadapter.LoggerFactory
+import hyperion.logadapter.LogLevel
+
+/**
+ * 会话接口，支持写消息
+ */
+public interface Session <: Resource {
+    prop connection: Connection
+
+    prop filterChain: IoFilterChain
+
+    func getAttribute(name: String): ?Any
+
+    func getAttribute(name: String, defaultValue: Any): Any
+
+    func setAttribute(name: String, value: Any): Unit
+
+    /**
+     * 写消息
+     *
+     * @throws TransportException
+     */
+    func writeMessage(message: Any): Unit
+
+    /**
+     * 写消息并刷新缓冲区
+     *
+     * @throws TransportException
+     */
+    func writeAndFlushMessage(message: Any): Unit
+
+    func flush(): Unit
+
+    func isClosed(): Bool
+
+    func close(): Unit
+}
+
+/**
+ * 会话接口，支持写消息，也支持读取消息
+ */
+public interface IoSession <: Session {
+
+    /**
+     * 判断消ByteBuffer是否包含完整的消息报文
+     */
+    func messageCompleted(buffer: ByteBuffer, status: MessageCompletedStatus): Unit
+
+    /**
+     * 读消息
+     *
+     * @throws TransportException
+     */
+    func onMessageRead(buffer: ByteBuffer): Array<Any>
+}
+
+public open class DefaultSession <: Session {
+    private let connectionVal: Connection
+
+    private let filterChainVal: IoFilterChain
+
+    private let attributes = ConcurrentHashMap<String, Any>()
+
+    private let closed = AtomicBool(false)
+
+    private let writeMessageLock = ReentrantMutex()
+
+    public init(connection: Connection, filterChain: IoFilterChain) {
+        this.connectionVal = connection
+        this.filterChainVal = filterChain
+    }
+
+    public prop connection: Connection {
+        get() {
+            return connectionVal
+        }
+    }
+
+    public prop filterChain: IoFilterChain {
+        get() {
+            return filterChainVal
+        }
+    }
+
+    public open func getAttribute(name: String): ?Any {
+        return attributes.get(name)
+    }
+
+    public open func getAttribute(name: String, defaultValue: Any): Any {
+        if (let Some(attributeValue) <- attributes.get(name)) {
+            return attributeValue
+        }
+
+        return defaultValue
+    }
+
+    public open func setAttribute(name: String, value: Any): Unit {
+        checkStatus()
+        attributes.put(name, value)
+    }
+
+    /**
+     * 写出消息
+     *
+     * @throws TransportException
+     */
+    public open func writeMessage(message: Any): Unit {
+        checkStatus()
+        let bufferList = filterChainVal.outbound(this, message)
+        try {
+            synchronized(writeMessageLock) {
+                if (bufferList.size > 0) {
+                    for (buffer in bufferList) {
+                        connectionVal.write(buffer)
+                    }
+                } else {
+                    throw TransportException("None message available for writting")
+                }
+            }
+        } catch (socketEx: SocketException) {
+        }
+    }
+
+    /**
+     * 写出消息并刷新缓冲区
+     *
+     * @throws TransportException
+     */
+    public open func writeAndFlushMessage(message: Any): Unit {
+        checkStatus()
+        writeMessage(message)
+        flush()
+    }
+
+    public open func flush(): Unit {
+        connection.flush()
+    }
+
+    protected open func checkStatus() {
+        if (closed.load()) {
+            throw TransportException("Session is closed")
+        }
+    }
+
+    public open func isClosed(): Bool {
+        return closed.load()
+    }
+
+    protected open func internelClose() {
+        connection.close()
+    }
+
+    public open func close(): Unit {
+        if (closed.compareAndSwap(false, true)) {
+            internelClose()
+        }
+    }
+}
+
+public open class DefaultIoSession <: DefaultSession & IoSession {
+    private let messages = BlockingQueue<Any>()
+
+    public init(connection: Connection, filterChain: IoFilterChain) {
+        super(connection, filterChain)
+    }
+
+    public open func messageCompleted(buffer: ByteBuffer, status: MessageCompletedStatus) {
+        checkStatus()
+        filterChain.messageCompleted(buffer, status)
+    }
+
+    public open func onMessageRead(buffer: ByteBuffer): Array<Any> {
+        checkStatus()
+        return filterChain.inbound(this, buffer)
+    }
+
+    public open func takeMessage(): ?Any {
+        return messages.tryDequeue()
+    }
+
+    public open func takeMessage(timeout: Duration): ?Any {
+        return messages.dequeue(timeout)
+    }
+}

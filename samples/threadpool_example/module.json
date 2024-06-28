@@ -1,0 +1,21 @@
+{
+  "cjc_version": "0.45.2",
+  "organization": "Beijing Baolande Software Corporation",
+  "name": "threadpool_example",
+  "description": "ThreadPool example",
+  "version": "0.1.0",
+  "requires": {},
+  "package_requires": {
+    "package_option": {
+      "hyperion_hyperion.logadapter": "../../build/release/hyperion/hyperion.logadapter.cjo",
+      "hyperion_hyperion.threadpool": "../../build/release/hyperion/hyperion.threadpool.cjo"
+    },
+    "path_option": []
+  },
+  "foreign_requires": {},
+  "output_type": "executable",
+  "command_option": "-g -O0",
+  "condition_option": {},
+  "link_option": "",
+  "package_configuration": {}
+}

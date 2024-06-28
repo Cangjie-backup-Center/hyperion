@@ -1,0 +1,7 @@
+.cache
+.vscode/
+**/build
+**/.cjpm-history
+**/*macrocall
+**/module-lock.json
+
