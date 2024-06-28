@@ -27,35 +27,52 @@ from std import collection.concurrent.ArrayBlockingQueue
 from std import time.{Duration, DurationExtension}
 from std import collection.ArrayList
 from std import sync.AtomicBool
+from std import sync.AtomicReference
 from std import sync.AtomicOptionReference
 from std import sync.ReentrantMutex
 
 /**
- * 打印日志到输出流的Handler
+ * 打印日志的Handler
  */
 public interface SimpleLoggerHandler {
     func publish(logRecord: SimpleLogRecord): Unit
 }
 
 /**
+ * 打印日志到输出流的Handler
+ */
+public interface StreamLoggerHandler <: SimpleLoggerHandler {
+    /**
+     * 更新OutputStream
+     */
+    func updateStream(outputStream: OutputStream): Unit
+}
+
+/**
  * 使用输出流打印日志，内部会启动一个线程打印日志
  */
-public open class SimpleStreamLoggerHandler <: SimpleLoggerHandler {
+public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
     private let pendingLogRecords = ArrayBlockingQueue<SimpleLogRecord>(8192)
 
     private let running = AtomicBool(true)
 
     private let logFormatter: SimpleLogFormatter
 
-    private let writer: StringWriter<OutputStream>
+    private var outputStream: OutputStream
+
+    private var writer: AtomicReference<StringWriter<OutputStream>>
 
     private let publishThread = AtomicOptionReference<LoggerPublisherThread>()
 
     private let pollLogRecordTimeout = Duration.second * 3
 
-    public init(logFormatter: SimpleLogFormatter, writer: StringWriter<OutputStream>) {
+    private let updateStreamLock = ReentrantMutex()
+
+    public init(logFormatter: SimpleLogFormatter, outputStream: OutputStream) {
         this.logFormatter = logFormatter
-        this.writer = writer
+        this.outputStream = outputStream
+        let stringWriter = StringWriter<OutputStream>(outputStream)
+        this.writer = AtomicReference<StringWriter<OutputStream>>(stringWriter)
     }
 
     private func initialize() {
@@ -83,12 +100,43 @@ public open class SimpleStreamLoggerHandler <: SimpleLoggerHandler {
         pendingLogRecords.enqueue(logRecord)
     }
 
+    public func updateStream(outputStream: OutputStream): Unit {
+        if (checkStreamEquals(this.outputStream, outputStream)) {
+            return
+        }
+
+        synchronized(updateStreamLock) {
+            if (checkStreamEquals(this.outputStream, outputStream)) {
+                return
+            }
+
+            this.outputStream = outputStream
+            let stringWriter = StringWriter<OutputStream>(outputStream)
+            writer.store(stringWriter)
+        }
+    }
+
+    /**
+     * 判断新设置的OutputStream是否和当前OutputStream相同
+     */
+    private func checkStreamEquals(oldStream: OutputStream, newStream: OutputStream): Bool {
+        if (let Some(oldStream) <- oldStream as Object) {
+            if (let Some(newStream) <- newStream as Object) {
+                if (refEq(oldStream, newStream)) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
     protected open func log() {
         while (running.load()) {
             if (let Some(logRecord) <- pendingLogRecords.dequeue(pollLogRecordTimeout)) {
                 let message = logFormatter.format(logRecord)
                 try {
-                    writer.write(message)
+                    writer.load().write(message)
                 } catch (ex: Exception) {
                     // 不能写到日志的流中， 打印到stdErr
                     ex.printStackTrace()

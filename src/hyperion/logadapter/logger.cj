@@ -97,4 +97,6 @@ public interface Logger {
     func log(level: LogLevel, message: String): Unit
 
     func log(level: LogLevel, message: String, exception: Exception): Unit
+
+    func setOutput(outputstream: OutputStream): Unit
 }

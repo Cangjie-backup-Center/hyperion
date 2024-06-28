@@ -42,7 +42,7 @@ public class SimpleLogger <: Logger {
         this(
             name,
             LogLevel.INFO,
-            SimpleStreamLoggerHandler(DefaultSimpleLogFormatter(), StringWriter<OutputStream>(Console.stdOut))
+            SimpleStreamLoggerHandler(DefaultSimpleLogFormatter(), Console.stdOut)
         )
     }
 
@@ -144,5 +144,11 @@ public class SimpleLogger <: Logger {
 
     public func log(record: SimpleLogRecord): Unit {
         handler.publish(record)
+    }
+
+    public func setOutput(outputstream: OutputStream): Unit {
+        if (let Some(streamHandler) <- handler as StreamLoggerHandler) {
+            streamHandler.updateStream(outputstream)
+        }
     }
 }

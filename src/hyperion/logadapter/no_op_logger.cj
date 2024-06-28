@@ -24,6 +24,15 @@
 package hyperion.logadapter
 
 /**
+ * 不记录日志的LoggerFactory实现
+ */
+public class NoOpLogFactory <: ILoggerFactory {
+    public func getInstance(name: String): Logger {
+        return NoOpLogger()
+    }
+}
+
+/**
  * 不记录日志
  */
 public class NoOpLogger <: Logger {
@@ -92,5 +101,8 @@ public class NoOpLogger <: Logger {
     }
 
     public override func log(level: LogLevel, message: String, exception: Exception): Unit {
+    }
+
+    public override func setOutput(outputstream: OutputStream): Unit {
     }
 }

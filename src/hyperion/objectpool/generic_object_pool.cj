@@ -29,9 +29,9 @@ from std import collection.concurrent.ConcurrentHashMap
 from std import sync.Monitor
 from std import sync.AtomicInt64
 from std import sync.AtomicBool
+from std import sync.AtomicOptionReference
 from std import time.DateTime
 from std import sync.sleep
-from std import sync.AtomicOptionReference
 from std import time.{Duration, DurationExtension}
 import hyperion.logadapter.Logger
 import hyperion.logadapter.LoggerFactory

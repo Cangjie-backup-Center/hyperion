@@ -39,7 +39,7 @@ public class LoggerFactory {
 
     private static var factory: ILoggerFactory = SimpleLoggerFactory()
 
-    private static var writer: ?StringWriter<OutputStream> = None<StringWriter<OutputStream>>
+    private static var outputStream: ?OutputStream = None
 
     private static let loggers = ConcurrentHashMap<String, FactoryDelegateLogger>()
 
@@ -61,8 +61,9 @@ public class LoggerFactory {
     }
 
     public static func setLogFactory(factory: ILoggerFactory) {
-        LoggerFactory.factory = factory
         synchronized(logMutex) {
+            LoggerFactory.factory = factory
+
             // 依次更新已创建Logger的LogFactory
             for ((_, logger) in loggers) {
                 logger.setFactory(factory)
@@ -74,16 +75,19 @@ public class LoggerFactory {
         return LoggerFactory.factory
     }
 
-    public static func setOutputStream(out: OutputStream) {
-        LoggerFactory.writer = StringWriter<OutputStream>(out)
+    public static func setOutputStream(outputStream: OutputStream) {
+        synchronized(logMutex) {
+            LoggerFactory.outputStream = outputStream
+
+            // 依次更新已创建Logger的OutputStream
+            for ((_, logger) in loggers) {
+                logger.setOutput(outputStream)
+            }
+        }
     }
 
-    public static func setWriter(writer: StringWriter<OutputStream>) {
-        LoggerFactory.writer = writer
-    }
-
-    public static func getWriter(): ?StringWriter<OutputStream> {
-        return LoggerFactory.writer
+    public static func getOutputStream(): ?OutputStream {
+        return LoggerFactory.outputStream
     }
 
     public static func getLogger(name: String): Logger {
@@ -100,11 +104,5 @@ public class LoggerFactory {
             loggers.put(name, logger)
             return logger
         }
-    }
-}
-
-public class NoOpLogFactory <: ILoggerFactory {
-    public func getInstance(name: String): Logger {
-        return NoOpLogger()
     }
 }

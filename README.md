@@ -74,7 +74,7 @@ func messageCompleted(buffer: ByteBuffer, status: MessageCompletedStatus): Unit<
 
 #### IoFilter接口
 对TCP框架客户端或者服务端的入栈消息、出栈消息进行加工，提供如下方法：<br>
-func inboundMessage(context: IoFilterContext, session: Session, inMessages: Array&lt;Any&gt;>): Unit<br>
+func inboundMessage(context: IoFilterContext, session: Session, inMessages: Array&lt;Any&gt;): Unit<br>
 func outboundMessage(context: IoFilterContext, session: Session, outMessages: Array&lt;Any&gt;): Unit<br>
 
 #### IoFilterChain类

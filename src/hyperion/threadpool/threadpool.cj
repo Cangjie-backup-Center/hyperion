@@ -91,7 +91,7 @@ public open class ThreadPool {
                 }
 
                 if (logger.isLoggable(LogLevel.DEBUG)) {
-                    logger.log(LogLevel.DEBUG, "Increase a thread: ${fut.thread.name}")
+                    logger.log(LogLevel.DEBUG, "Increase a thread: ${executorName}")
                 }
             }
         }

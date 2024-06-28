@@ -49,12 +49,12 @@ public class SimpleLoggerFactory <: ILoggerFactory {
                 return logHandler
             }
 
-            if (let Some(writer) <- LoggerFactory.getWriter()) {
-                let handler = SimpleStreamLoggerHandler(logFormatter, writer)
+            if (let Some(outputStream) <- LoggerFactory.getOutputStream()) {
+                let handler = SimpleStreamLoggerHandler(logFormatter, outputStream)
                 logHandler = handler
                 return handler
             } else {
-                let handler = SimpleStreamLoggerHandler(logFormatter, StringWriter<OutputStream>(Console.stdOut))
+                let handler = SimpleStreamLoggerHandler(logFormatter, Console.stdOut)
                 logHandler = handler
                 return handler
             }
@@ -68,10 +68,6 @@ public class SimpleLoggerFactory <: ILoggerFactory {
     }
 
     public func getInstance(name: String): Logger {
-        if (let Some(writer) <- LoggerFactory.getWriter()) {
-            return SimpleLogger(name, getLoggerHandler())
-        } else {
-            return SimpleLogger(name, getLoggerHandler())
-        }
+        return SimpleLogger(name, getLoggerHandler())
     }
 }

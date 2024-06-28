@@ -36,7 +36,7 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
     private static let RECORD_BEGIN_MARKER = "####|"
     private static let RECORD_END_MARKER = "|####"
     private static let FIELD_SEPARATOR = '|'
-    private static let LINE_SEPARATOR = '\n'
+    protected static let LINE_SEPARATOR = '\n'
     private static let INDENT_STEP = "    "
     private static let MAX_CAUSE_DEPTH = 3
 
@@ -94,7 +94,11 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
         }
 
         if (let Some(causeEmbbed) <- exception as CauseEmbedded) {
-            if (causeEmbbed.getCause().isSome()) {
+            if (let Some(innerCause) <- causeEmbbed.getCause()) {
+                if (refEq(innerCause, exception)) {
+                    return
+                }
+
                 let depth = AtomicInt64(0)
                 appendCause(builder, INDENT_STEP, depth, causeEmbbed)
             }
@@ -110,7 +114,7 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
         if (let Some(cause) <- causeEmbbed.getCause()) {
             depth.fetchAdd(1)
             if (depth.load() > MAX_CAUSE_DEPTH) {
-                // 避免getCause()返回自己，导致无限循环
+                // 避免无限循环
                 return
             }
 
@@ -131,7 +135,11 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
             }
 
             if (let Some(causeEmbbed) <- cause as CauseEmbedded) {
-                if (causeEmbbed.getCause().isSome()) {
+                if (let Some(innerCause) <- causeEmbbed.getCause()) {
+                    if (refEq(innerCause, cause)) {
+                        return
+                    }
+
                     appendCause(builder, indent + INDENT_STEP, depth, causeEmbbed)
                 }
             }

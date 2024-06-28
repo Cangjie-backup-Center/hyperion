@@ -107,6 +107,10 @@ public abstract class AbstractDelegateLogger <: Logger {
     public open func log(level: LogLevel, message: String, exception: Exception): Unit {
         return getDelegate().log(level, message, exception)
     }
+
+    public open func setOutput(outputstream: OutputStream): Unit {
+        getDelegate().setOutput(outputstream)
+    }
 }
 
 public open class DelegateLogger <: AbstractDelegateLogger {
@@ -171,6 +175,13 @@ public open class FactoryDelegateLogger <: AbstractDelegateLogger {
             logInstance.setLevel(level)
             delegate = logInstance
             return logInstance
+        }
+    }
+
+    public open func setOutput(outputstream: OutputStream): Unit {
+        if (let Some(delegate) <- delegate) {
+            // 如果delegate已经初始化，则更新OutputStream
+            delegate.setOutput(outputstream)
         }
     }
 }
