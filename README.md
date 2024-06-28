@@ -74,8 +74,11 @@ func messageCompleted(buffer: ByteBuffer, status: MessageCompletedStatus): Unit<
 
 #### IoFilter接口
 对TCP框架客户端或者服务端的入栈消息、出栈消息进行加工，提供如下方法：<br>
-func inboundMessage(context: IoFilterContext, session: Session, inMessages: Array&lt;Any&gt;): Unit<br>
-func outboundMessage(context: IoFilterContext, session: Session, outMessages: Array&lt;Any&gt;): Unit<br>
+func inboundMessage(context: IoFilterContext, session: Session, inMessages: ArrayList&lt;Any&gt;): Unit<br>
+func outboundMessage(context: IoFilterContext, session: Session, outMessages: ArrayList&lt;Any&gt;): Unit<br>
+
+#### SingularMessageIoFilter类
+只处理单个入栈消息和单个出栈消息的IoFilter实现
 
 #### IoFilterChain类
 由IoFilter串联而成的链表<br>
@@ -202,7 +205,6 @@ public class EchoService {
 编写一个IoFilter，将入栈消息交给EchoService处理：
 ```
 public class EchoHanlder <: SingularMessageIoFilter {
-
     private let service = EchoService()
 
     /**
@@ -220,12 +222,20 @@ public class EchoHanlder <: SingularMessageIoFilter {
         }
     }
 
+    public func processInboundException(context: IoFilterContext, session: Session, ex: Exception) {
+        context.exceptionCaught(ex)
+    }
+
     /**
      *  处理出栈消息
      */
     public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
         // 转交给下一个IoFilter处理
         context.offerMessage(outMessage)
+    }
+
+    public func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit {
+        context.exceptionCaught(ex)
     }
 
     public func toString() {
@@ -274,32 +284,79 @@ public class EchoHanlder <: SingularMessageIoFilter {
 | 4字节 | 使用utf8编码的字符串的Byte数组的长度|
 | n字节 | 使用utf8编码的字符串的Byte数组|
 
+#### 3.4.2 实现接受响应消息的类
+```
+public class EchoResponse {
+    private var exception: ?Exception = None
 
-#### 3.4.2 实现编解码和调用服务的IoFilter
+    private var message: ?String = None
+
+    public func setException(exception: Exception) {
+        this.exception = exception
+    }
+
+    public func getException(): ?Exception {
+        return this.exception
+    }
+
+    public func setMessage(message: String) {
+        this.message = message
+    }
+
+    public func getMessage(): String {
+        if (let Some(ex) <- exception) {
+            throw ex
+        }
+
+        if (let Some(message) <- message) {
+            return message
+        }
+
+        throw Exception("No response message")
+    }
+}
+```
+
+#### 3.4.3 实现编解码和调用服务的IoFilter
 编写一个IoFilter，将收取到的消息放入队列中，以便后续获取使用：
 ```
 public class ClientHandler <: SingularMessageIoFilter {
-    private let messages = BlockingQueue<String>()
+    private let messages = BlockingQueue<EchoResponse>()
 
     public func takeMessage(): String {
-        return messages.dequeue()
+        let echoResponse = messages.dequeue()
+        return echoResponse.getMessage()
     }
 
     public func takeMessage(timeout: Duration): ?String {
-        return messages.dequeue(timeout)
+        if (let Some(echoResponse) <- messages.dequeue(timeout)) {
+            return echoResponse.getMessage()
+        }
+
+        return None
     }
 
     /**
      * 处理入栈消息
      */
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
+        let echoResponse = EchoResponse()
         if (let Some(text) <- inMessage as String) {
-            // 添加到队列messages中，不再交给下一个IoFilter处理
-            messages.enqueue(text)
+            echoResponse.setMessage(text)
         } else {
             let exception = Exception("Only accept string message")
-            context.exceptionCaught(exception)
+            echoResponse.setException(exception)
         }
+
+        // 添加到messages队列中，不再交给下一个IoFilter处理
+        messages.enqueue(echoResponse)
+    }
+
+    public func processInboundException(context: IoFilterContext, session: Session, ex: Exception) {
+        let echoResponse = EchoResponse()
+        echoResponse.setException(ex)
+        // 添加到messages队列中，不再交给下一个IoFilter处理
+        messages.enqueue(echoResponse)
     }
 
     /**
@@ -315,6 +372,10 @@ public class ClientHandler <: SingularMessageIoFilter {
         }
     }
 
+    public func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit {
+        context.exceptionCaught(ex)
+    }
+
     public func toString() {
         return "ClientHanlder"
     }
@@ -323,7 +384,7 @@ public class ClientHandler <: SingularMessageIoFilter {
 编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，我可以直接选用ByteAndStringCodec<br>
 编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，我可以直接选用LengthBasedFrameCodec<br>
 
-#### 3.4.3 编写TCP客户端
+#### 3.4.4 编写TCP客户端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
 ```
     let config = ClientEndpointConfig()

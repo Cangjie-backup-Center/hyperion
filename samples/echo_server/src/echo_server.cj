@@ -104,12 +104,20 @@ public class EchoHanlder <: SingularMessageIoFilter {
         }
     }
 
+    public func processInboundException(context: IoFilterContext, session: Session, ex: Exception) {
+        context.exceptionCaught(ex)
+    }
+
     /**
      *  处理出栈消息
      */
     public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
         // 转交给下一个IoFilter处理
         context.offerMessage(outMessage)
+    }
+
+    public func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit {
+        context.exceptionCaught(ex)
     }
 
     public func toString() {

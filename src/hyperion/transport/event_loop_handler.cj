@@ -159,14 +159,20 @@ public abstract class EventLoopHandler <: Runnable {
             } catch (ex: Exception) {
                 logger.log(LogLevel.ERROR, "Connection closed: ${connection}", ex)
                 connection.close(markInvalid: true)
+                onConnectionReadException(ex)
                 return
             }
         }
 
         byteBuffer.flip()
-        let results = session.onMessageRead(byteBuffer)
-        if (!results.isEmpty()) {
-            processMessage(results)
+
+        try {
+            let results = session.onMessageRead(byteBuffer)
+            if (!results.isEmpty()) {
+                processMessage(results)
+            }
+        } catch (ex: Exception) {
+            logger.log(LogLevel.ERROR, "Failure to process inbound message on ${connection}", ex)
         }
     }
 
@@ -246,7 +252,9 @@ public abstract class EventLoopHandler <: Runnable {
         }
     }
 
-    public func processMessage(messages: Array<Any>): Unit
+    public func onConnectionReadException(ex: Exception): Unit
+
+    public func processMessage(messages: ArrayList<Any>): Unit
 }
 
 /**
@@ -257,7 +265,11 @@ public class SimpleInboudEventLoopHandler <: EventLoopHandler {
         super(threadPool, session)
     }
 
-    public func processMessage(messages: Array<Any>): Unit {
+    public func onConnectionReadException(ex: Exception): Unit {
+        session.onConnectionReadException(ex)
+    }
+
+    public func processMessage(messages: ArrayList<Any>): Unit {
         // do nothing
     }
 }
@@ -270,7 +282,11 @@ public open class SimpleInboudOutboundEventLoopHandler <: EventLoopHandler {
         super(threadPool, session)
     }
 
-    public func processMessage(messages: Array<Any>): Unit {
+    public func onConnectionReadException(ex: Exception): Unit {
+        // do nothing
+    }
+
+    public func processMessage(messages: ArrayList<Any>): Unit {
         for (message in messages) {
             session.writeMessage(message)
         }

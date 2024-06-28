@@ -69,14 +69,17 @@ public class IoFilterContext {
     /**
      * 取走所有消息
      */
-    public func takeAllMessages(): Array<Any> {
-        let results = outMessages.toArray()
+    public func takeAllMessages(): ArrayList<Any> {
+        let results = ArrayList<Any>()
+        results.appendAll(outMessages)
         outMessages.clear()
         return results
     }
 
-    public func getAllMessages(): Array<Any> {
-        return outMessages.toArray()
+    public func getAllMessages(): ArrayList<Any> {
+        let results = ArrayList<Any>()
+        results.appendAll(outMessages)
+        return results
     }
 }
 
@@ -92,14 +95,14 @@ public interface IoFilter <: ToString {
      *
      * @throws TransportException
      */
-    func inboundMessage(context: IoFilterContext, session: Session, inMessages: Array<Any>): Unit
+    func inboundMessage(context: IoFilterContext, session: Session, inMessages: ArrayList<Any>): Unit
 
     /**
      *  处理出栈消息
      *
      * @throws TransportException
      */
-    func outboundMessage(context: IoFilterContext, session: Session, outMessages: Array<Any>): Unit
+    func outboundMessage(context: IoFilterContext, session: Session, outMessages: ArrayList<Any>): Unit
 }
 
 /**
@@ -123,56 +126,108 @@ public abstract open class SingularMessageIoFilter <: IoFilter {
      *
      * @throws TransportException
      */
-    public func inboundMessage(context: IoFilterContext, session: Session, inMessages: Array<Any>): Unit {
+    public func inboundMessage(context: IoFilterContext, session: Session, inMessages: ArrayList<Any>): Unit {
         if (skipOnException && context.isExceptionCaughted()) {
             return
         }
 
-        if (inMessages.isEmpty()) {
-            let exception = Exception("Empty inbound messages")
-            context.exceptionCaught(exception)
+        if (let Some(ex) <- context.getException()) {
+            context.clearException()
+            processInboundException(context, session, ex)
+            return
         }
 
-        checkInboundMessage(context, session, inMessages)
+        if (inMessages.isEmpty()) {
+            let ex = TransportException("Empty inbound messages")
+            processInboundException(context, session, ex)
+            return
+        }
 
-        processInboundMessage(context, session, inMessages[0])
+        try {
+            checkInboundMessage(context, session, inMessages)
+        } catch (ex: Exception) {
+            processInboundException(context, session, ex)
+            return
+        }
+
+        try {
+            processInboundMessage(context, session, inMessages[0])
+        } catch (ex: Exception) {
+            processInboundException(context, session, ex)
+        }
     }
 
     /**
      * 检查入栈消息
      */
-    protected open func checkInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
+    protected open func checkInboundMessage(context: IoFilterContext, session: Session, inMessages: ArrayList<Any>): Unit {
     }
 
+    /**
+     * 处理入栈消息
+     *
+     */
     public open func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit
+
+    /**
+     * 处理入栈异常
+     *
+     */
+    public open func processInboundException(context: IoFilterContext, session: Session, ex: Exception): Unit
 
     /**
      *  处理出栈消息
      *
      * @throws TransportException
      */
-    public func outboundMessage(context: IoFilterContext, session: Session, outMessages: Array<Any>): Unit {
+    public func outboundMessage(context: IoFilterContext, session: Session, outMessages: ArrayList<Any>): Unit {
         if (skipOnException && context.isExceptionCaughted()) {
             return
         }
 
-        if (outMessages.isEmpty()) {
-            let exception = Exception("Empty outbound messages")
-            context.exceptionCaught(exception)
+        if (let Some(ex) <- context.getException()) {
+            context.clearException()
+            processOutboundException(context, session, ex)
+            return
         }
 
-        checkOutboundMessage(context, session, outMessages)
+        if (outMessages.isEmpty()) {
+            let ex = TransportException("Empty outbound messages")
+            processOutboundException(context, session, ex)
+            return
+        }
 
-        processOutboundMessage(context, session, outMessages[0])
+        try {
+            checkOutboundMessage(context, session, outMessages)
+        } catch (ex: Exception) {
+            processOutboundException(context, session, ex)
+            return
+        }
+
+        try {
+            processOutboundMessage(context, session, outMessages[0])
+        } catch (ex: Exception) {
+            processOutboundException(context, session, ex)
+        }
     }
 
     /**
      * 检查出栈消息
      */
-    protected open func checkOutboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
+    protected open func checkOutboundMessage(context: IoFilterContext, session: Session, outMessages: ArrayList<Any>): Unit {
     }
 
+    /**
+     * 处理出栈消息
+     *
+     */
     public open func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit
+
+    /**
+     * 处理出栈异常
+     *
+     */
+    public open func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit
 }
 
 public class IoFilterChain <: MessageCompletedHandler {
@@ -186,6 +241,10 @@ public class IoFilterChain <: MessageCompletedHandler {
 
     public func addFilter(filter: IoFilter) {
         filters.append(filter)
+    }
+
+    public func clearFilters() {
+        filters.clear()
     }
 
     public func setMessageCompletedHandler(messageCompletedListener: MessageCompletedHandler) {
@@ -205,12 +264,32 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func inbound(session: Session, message: Any): Array<Any> {
-        var inMessages: Array<Any> = Array<Any>(1, item: message)
+    public func inbound(session: Session, message: Any): ArrayList<Any> {
+        var inMessages = ArrayList<Any>()
+        inMessages.append(message)
+
         let context = IoFilterContext()
+        return inbound(context, session, inMessages)
+    }
+
+    /**
+     * 处理在连接上读原始数据的异常
+     *
+     * 因入栈消息为异步通知，需要使用专有方法处理
+     *
+     * @throws TransportException
+     */
+    public func onConnectionReadException(session: Session, exception: Exception): ArrayList<Any> {
+        let context = IoFilterContext()
+        context.exceptionCaught(exception)
+        return inbound(context, session, ArrayList<Any>())
+    }
+
+    private func inbound(context: IoFilterContext, session: Session, messages: ArrayList<Any>) {
         var index = 0
         let size = filters.size
 
+        var inMessages = messages
         while (index < size) {
             let handler = filters.get(index)
             if (let Some(handler) <- handler) {
@@ -229,6 +308,16 @@ public class IoFilterChain <: MessageCompletedHandler {
             index++
         }
 
+        if (context.isExceptionCaughted()) {
+            if (let Some(exception) <- context.getException()) {
+                if (let Some(transEx) <- exception as TransportException) {
+                    throw transEx
+                }
+
+                throw TransportException("Failure to process inbound messages", exception)
+            }
+        }
+
         // 返回LinkedList<Any>，避免处理?Any
         return context.getAllMessages()
     }
@@ -238,32 +327,13 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func outbound(session: Session, message: Any): Array<ByteBuffer> {
+    public func outbound(session: Session, message: Any): ArrayList<ByteBuffer> {
         let context = IoFilterContext()
-
-        // var nodeItem = filters.lastNode()
-        // var outMessage = message
-        // while (let Some(node) <- nodeItem) {
-        //     let handler = node.value
-        //     handler.outboundMessage(session, outMessage, out)
-
-        //     if (let Some(prevNode) <- node.prev) {
-        //         // 将结果传递给下一个Filter处理
-        //         if (let Some(outboundResult) <- out.popFirst()) {
-        //             outMessage = outboundResult
-        //         } else {
-        //             throw TransportException("Filter ${handler} does not generate outbound message")
-        //         }
-        //     } else {
-        //         break
-        //     }
-
-        //     nodeItem = node.prev
-        // }
 
         // 倒序方式处理
         var size = filters.size
-        var outMessages: Array<Any> = Array<Any>(1, item: message)
+        var outMessages = ArrayList<Any>()
+        outMessages.append(message)
         while (size > 0) {
             let handler = filters.get(size - 1)
             if (let Some(handler) <- handler) {
@@ -284,13 +354,23 @@ public class IoFilterChain <: MessageCompletedHandler {
             size--
         }
 
+        if (context.isExceptionCaughted()) {
+            if (let Some(exception) <- context.getException()) {
+                if (let Some(transEx) <- exception as TransportException) {
+                    throw transEx
+                }
+
+                throw TransportException("Failure to process outbound messages", exception)
+            }
+        }
+
         // 调用getAllMessages方法，而不是takeMessage方法，原因为一些IoFilter(例如LengthBasedFrameCodec)会放多个ByteBuffer消息
         let writeMessages = context.getAllMessages()
         if (writeMessages.isEmpty()) {
             throw TransportException("Empty outbound messages")
         }
 
-        let results = LinkedList<ByteBuffer>()
+        let results = ArrayList<ByteBuffer>()
         for (writeMessage in writeMessages) {
             if (let Some(buffer) <- writeMessage as ByteBuffer) {
                 // 最终消息仅支持ByteBuffer
@@ -304,6 +384,6 @@ public class IoFilterChain <: MessageCompletedHandler {
             }
         }
 
-        return results.toArray()
+        return results
     }
 }

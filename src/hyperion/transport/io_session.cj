@@ -80,7 +80,13 @@ public interface IoSession <: Session {
      *
      * @throws TransportException
      */
-    func onMessageRead(buffer: ByteBuffer): Array<Any>
+    func onMessageRead(buffer: ByteBuffer): ArrayList<Any>
+
+    /**
+     * 处理在连接上读原始数据的异常
+     *
+     */
+    func onConnectionReadException(ex: Exception): Unit
 }
 
 public open class DefaultSession <: Session {
@@ -147,6 +153,7 @@ public open class DefaultSession <: Session {
                 }
             }
         } catch (socketEx: SocketException) {
+            throw TransportException("Failure to write messages out", socketEx)
         }
     }
 
@@ -198,9 +205,17 @@ public open class DefaultIoSession <: DefaultSession & IoSession {
         filterChain.messageCompleted(buffer, status)
     }
 
-    public open func onMessageRead(buffer: ByteBuffer): Array<Any> {
+    public open func onMessageRead(buffer: ByteBuffer): ArrayList<Any> {
         checkStatus()
         return filterChain.inbound(this, buffer)
+    }
+
+    /**
+     * 处理在连接上读原始数据的异常
+     *
+     */
+    public open func onConnectionReadException(ex: Exception): Unit {
+        filterChain.onConnectionReadException(this, ex)
     }
 
     public open func takeMessage(): ?Any {

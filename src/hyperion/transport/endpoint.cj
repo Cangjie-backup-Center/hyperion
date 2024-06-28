@@ -73,6 +73,10 @@ public abstract class AbstractEndPoint <: Endpoint {
         ioFilterChain.addFilter(filter)
     }
 
+    public func clearFilters() {
+        ioFilterChain.clearFilters()
+    }
+
     public func setMessageCompletedHandler(messageCompletedListener: MessageCompletedHandler) {
         ioFilterChain.setMessageCompletedHandler(messageCompletedListener)
     }
@@ -90,10 +94,9 @@ public abstract class AbstractEndPoint <: Endpoint {
     }
 
     public open func stop() {
+        // ThreadPool应该由外部关闭，此处不关闭ThreadPool
         if (!runningVal.compareAndSwap(true, false)) {
             return
         }
-
-        threadPool.stop()
     }
 }

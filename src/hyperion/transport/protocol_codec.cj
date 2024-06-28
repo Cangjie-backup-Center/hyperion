@@ -212,6 +212,10 @@ public open class ProtocolCodecFilter <: SingularMessageIoFilter {
         }
     }
 
+    public open func processInboundException(context: IoFilterContext, session: Session, ex: Exception): Unit {
+        context.exceptionCaught(ex)
+    }
+
     /**
      *  处理出栈消息
      */
@@ -221,6 +225,10 @@ public open class ProtocolCodecFilter <: SingularMessageIoFilter {
         } catch (ex: Exception) {
             context.exceptionCaught(ex)
         }
+    }
+
+    public open func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit {
+        context.exceptionCaught(ex)
     }
 
     public override func toString() {

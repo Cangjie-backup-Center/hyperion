@@ -28,6 +28,7 @@ from std import socket.TcpSocket
 from std import time.Duration
 from std import time.DurationExtension
 import hyperion.objectpool.PooledObject
+import hyperion.objectpool.PoolException
 import hyperion.objectpool.PooledObjectFactory
 
 public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
@@ -70,27 +71,31 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
      */
     private func createConnection(): Connection {
         let address = SocketAddress(socketOptions.host, socketOptions.port)
-        let socket = TcpSocket(address)
-        socket.connect(timeout: Duration.second * 5)
-        SocketConnection.configSocketOptions(socket, socketOptions)
+        try {
+            let socket = TcpSocket(address)
+            socket.connect(timeout: Duration.second * 5)
+            SocketConnection.configSocketOptions(socket, socketOptions)
 
-        let conn: Connection
-        if (let Some(connectionPool) <- connectionPool) {
-            conn = ClientSocketConnection(connectionPool, socket)
-        } else {
-            conn = ClientSocketConnection(socket)
+            let conn: Connection
+            if (let Some(connectionPool) <- connectionPool) {
+                conn = ClientSocketConnection(connectionPool, socket)
+            } else {
+                conn = ClientSocketConnection(socket)
+            }
+            conn.config(socketOptions)
+
+            let session = DefaultIoSession(conn, ioFilterChain)
+            let handler = SimpleInboudEventLoopHandler(threadPool, session)
+            threadPool.addTask(handler)
+
+            if (let Some(initializer) <- connInitializer) {
+                initializer.initialize(session)
+            }
+
+            return conn
+        } catch (ex: Exception) {
+            throw PoolException("Failure to create connection to ${address}", ex)
         }
-        conn.config(socketOptions)
-
-        let session = DefaultIoSession(conn, ioFilterChain)
-        let handler = SimpleInboudEventLoopHandler(threadPool, session)
-        threadPool.addTask(handler)
-
-        if (let Some(initializer) <- connInitializer) {
-            initializer.initialize(session)
-        }
-
-        return conn
     }
 
     /*

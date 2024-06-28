@@ -110,12 +110,20 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
             throw TransportException("Endpoint stoped")
         }
 
-        let conn = connectionPool.borrowObject()
-        if (conn.isClosed()) {
-            throw TransportException("Connection closed")
-        }
+        try {
+            let conn = connectionPool.borrowObject()
+            if (conn.isClosed()) {
+                throw TransportException("Connection closed")
+            }
 
-        return DefaultSession(conn, filterChain)
+            return DefaultSession(conn, filterChain)
+        } catch (ex: Exception) {
+            if (let Some(transportEx) <- ex as TransportException) {
+                throw transportEx
+            }
+
+            throw TransportException("Failure to create session", ex)
+        }
     }
 
     public func invalidateConnectionPool() {
@@ -123,6 +131,10 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
     }
 
     public func start() {
+    }
+
+    public func getRemoteAddress(): String {
+        return connectionConfig.host + ":" + connectionConfig.port.toString()
     }
 
     /**

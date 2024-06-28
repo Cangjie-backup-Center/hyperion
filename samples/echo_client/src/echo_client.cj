@@ -87,8 +87,13 @@ main() {
             let message = "Message${i}"
             println("Send message: ${message}")
             session.writeAndFlushMessage(message)
-            let receiveMsg = clientHandler.takeMessage()
-            println("Client receive message: ${receiveMsg}")
+
+            try {
+                let receiveMsg = clientHandler.takeMessage()
+                println("Client receive message: ${receiveMsg}")
+            } catch (ex: Exception) {
+                ex.printStackTrace()
+            }
         }
     }
 
@@ -96,28 +101,76 @@ main() {
     tcpEndpoint.stop()
 }
 
+/**
+ * 响应可能为异常，使用一个包装类
+ */
+public class EchoResponse {
+    private var exception: ?Exception = None
+
+    private var message: ?String = None
+
+    public func setException(exception: Exception) {
+        this.exception = exception
+    }
+
+    public func getException(): ?Exception {
+        return this.exception
+    }
+
+    public func setMessage(message: String) {
+        this.message = message
+    }
+
+    public func getMessage(): String {
+        if (let Some(ex) <- exception) {
+            throw ex
+        }
+
+        if (let Some(message) <- message) {
+            return message
+        }
+
+        throw Exception("No response message")
+    }
+}
+
 public class ClientHandler <: SingularMessageIoFilter {
-    private let messages = BlockingQueue<String>()
+    private let messages = BlockingQueue<EchoResponse>()
 
     public func takeMessage(): String {
-        return messages.dequeue()
+        let echoResponse = messages.dequeue()
+        return echoResponse.getMessage()
     }
 
     public func takeMessage(timeout: Duration): ?String {
-        return messages.dequeue(timeout)
+        if (let Some(echoResponse) <- messages.dequeue(timeout)) {
+            return echoResponse.getMessage()
+        }
+
+        return None
     }
 
     /**
      * 处理入栈消息
      */
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
+        let echoResponse = EchoResponse()
         if (let Some(text) <- inMessage as String) {
-            // 添加到队列messages中，不再交给下一个IoFilter处理
-            messages.enqueue(text)
+            echoResponse.setMessage(text)
         } else {
             let exception = Exception("Only accept string message")
-            context.exceptionCaught(exception)
+            echoResponse.setException(exception)
         }
+
+        // 添加到messages队列中，不再交给下一个IoFilter处理
+        messages.enqueue(echoResponse)
+    }
+
+    public func processInboundException(context: IoFilterContext, session: Session, ex: Exception) {
+        let echoResponse = EchoResponse()
+        echoResponse.setException(ex)
+        // 添加到messages队列中，不再交给下一个IoFilter处理
+        messages.enqueue(echoResponse)
     }
 
     /**
@@ -131,6 +184,10 @@ public class ClientHandler <: SingularMessageIoFilter {
             let exception = Exception("Only accept string message")
             context.exceptionCaught(exception)
         }
+    }
+
+    public func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit {
+        context.exceptionCaught(ex)
     }
 
     public func toString() {

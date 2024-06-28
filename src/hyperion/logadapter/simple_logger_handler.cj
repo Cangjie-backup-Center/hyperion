@@ -136,7 +136,9 @@ public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
             if (let Some(logRecord) <- pendingLogRecords.dequeue(pollLogRecordTimeout)) {
                 let message = logFormatter.format(logRecord)
                 try {
-                    writer.load().write(message)
+                    let localWriter = writer.load()
+                    localWriter.write(message)
+                    localWriter.flush()
                 } catch (ex: Exception) {
                     // 不能写到日志的流中， 打印到stdErr
                     ex.printStackTrace()
