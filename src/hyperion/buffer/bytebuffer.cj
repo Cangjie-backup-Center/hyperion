@@ -236,6 +236,13 @@ public interface Buffer <: ByteOperation {
 
     func slice(): Buffer
 
+    /** 
+     * 从当前的起始位置开始(positon = 0的位置)，跳过skipSize
+     *
+     * 需要当前的position大于skipSize时，才能调整
+     */
+    func skip(skipSize: Int64): Buffer
+
     func slice(index!: Int64, length!: Int64): Buffer
 
     func slice(range: Range<Int64>): Buffer
@@ -450,7 +457,9 @@ public abstract class ByteBuffer <: Buffer & ToString {
 
     public func limit(limit: Int64): Buffer {
         if (limit > capacityVal) {
-            throw IllegalArgumentException("Out of bound new limit: ${limit}, position is ${positionVal}, current limit is ${limitVal}, capacity is ${capacityVal}")
+            throw IllegalArgumentException(
+                "Out of bound new limit: ${limit}, position is ${positionVal}, current limit is ${limitVal}, capacity is ${capacityVal}"
+            )
         }
 
         this.limitVal = limit
@@ -486,7 +495,9 @@ public abstract class ByteBuffer <: Buffer & ToString {
     public func expandAndLimit(limit: Int64): ByteBuffer {
         if (limit > capacityVal) {
             if (!this.expandSupportVal) {
-                throw IllegalArgumentException("Out of bound new limit: ${limit}, position is ${positionVal}, current limit is ${limitVal}, capacity is ${capacityVal}")
+                throw IllegalArgumentException(
+                    "Out of bound new limit: ${limit}, position is ${positionVal}, current limit is ${limitVal}, capacity is ${capacityVal}"
+                )
             }
 
             expandCapacity(limit)

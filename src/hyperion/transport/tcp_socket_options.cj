@@ -123,7 +123,7 @@ public open class TcpSocketOptions {
     }
 
     // 异步写数据
-    private var asyncWriteVal: Bool = false
+    private var asyncWriteVal: Bool = true
 
     public mut prop asyncWrite: Bool {
         get() {
@@ -143,6 +143,34 @@ public open class TcpSocketOptions {
         }
         set(v) {
             this.writeThreadIdleTimeoutVal = v
+        }
+    }
+
+    // 将要处理的消息报文从读缓存通过切片的方式分割出来，可以减少数组的拷贝
+    private var sliceExceedBufferVal: Bool = true
+
+    public mut prop sliceExceedBuffer: Bool {
+        get() {
+            sliceExceedBufferVal
+        }
+        set(v) {
+            this.sliceExceedBufferVal = v
+        }
+    }
+
+    /**
+     * 能处理的最大消息长度，默认64M
+     */
+    private var maxMessageSizeInBytesVal: Int64 = 64 * 1024 * 1024
+
+    public mut prop maxMessageSizeInBytes: Int64 {
+        get() {
+            maxMessageSizeInBytesVal
+        }
+        set(v) {
+            if (v > 0) {
+                this.maxMessageSizeInBytesVal = v
+            }
         }
     }
 }

@@ -84,7 +84,10 @@ main() {
     config.writeTimeout = Duration.second * 30
     config.reuseAddress = false
     config.reusePort = true
+    // 是否开启每个连接一个写线程
     config.asyncWrite = true
+    // 通过slice方式减少数组拷贝
+    config.sliceExceedBuffer = true
 
     // 服务端使用的线程池
     let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)

@@ -561,7 +561,7 @@ public open class SocketConnection <: Connection {
                 close(markInvalid: true)
                 logger.log(
                     LogLevel.ERROR,
-                    "Failure to read message on connection ${this}",
+                    "Could not fill buffer[${startPos}..${startPos + length}] use connection ${this}, buffer size: ${buffer.size}",
                     ex
                 )
             } else {
@@ -570,7 +570,10 @@ public open class SocketConnection <: Connection {
                 }
             }
 
-            throw TransportException("Failure to read message on connection ${this}", ex)
+            throw TransportException(
+                "Could not fill buffer[${startPos}..${startPos + length}] use connection ${this}, buffer size: ${buffer.size}",
+                ex
+            )
         }
     }
 

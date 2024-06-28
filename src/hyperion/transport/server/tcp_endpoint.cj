@@ -181,6 +181,8 @@ public open class TcpEndpoint <: AbstractEndPoint & Runnable {
                 let session = DefaultIoSession(tcpConnection, filterChain)
 
                 let handler = SimpleInboudOutboundEventLoopHandler(threadPool, session)
+                handler.setSliceExceedBuffer(endpointConfig.sliceExceedBuffer)
+                handler.setMaxMessageSizeInBytes(endpointConfig.maxMessageSizeInBytes)
                 threadPool.addTask(handler)
 
                 if (let Some(initializer) <- connInitializer) {

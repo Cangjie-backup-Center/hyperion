@@ -48,7 +48,14 @@ public abstract class EventLoopHandler <: Runnable {
 
     private var attachmentVal: ?ByteBuffer = None
 
-    private let allocator: ArrayByteBufferAllocator = ArrayByteBufferAllocator(8192)
+    private let allocator: ArrayByteBufferAllocator = ArrayByteBufferAllocator(8192, false)
+
+    private var sliceExceedBuffer = true
+
+    /**
+     * 能处理的最大消息长度，默认64M
+     */
+    private var maxMessageSizeInBytes: Int64 = 64 * 1024 * 1024
 
     public init(threadPool: ThreadPool, session: IoSession) {
         this.threadPoolVal = threadPool
@@ -76,6 +83,16 @@ public abstract class EventLoopHandler <: Runnable {
         }
     }
 
+    public func setSliceExceedBuffer(sliceFromExceedBuffer: Bool) {
+        this.sliceExceedBuffer = sliceFromExceedBuffer
+    }
+
+    public func setMaxMessageSizeInBytes(maxMessageSizeInBytes: Int64) {
+        if (maxMessageSizeInBytes > 0) {
+            this.maxMessageSizeInBytes = maxMessageSizeInBytes
+        }
+    }
+
     public func run() {
         try {
             doEventLoopProcess(session.connection)
@@ -96,7 +113,7 @@ public abstract class EventLoopHandler <: Runnable {
         var readCompletion: ?ReadCompletion = None
         while (readCount != -1) {
             try {
-                checkMessageComplete(byteBuffer, status)
+                byteBuffer = checkMessageComplete(byteBuffer, status)
                 if (status.completed) {
                     /*
                      * 读完报文之后的回调，用于执行需要和读报文的顺序保持一致的操作。
@@ -116,7 +133,7 @@ public abstract class EventLoopHandler <: Runnable {
                     if (byteBuffer.remainingCapacity() > messageSize - byteBuffer.position()) {
                         byteBuffer.limit(messageSize)
                     } else {
-                        byteBuffer.expandAndLimit(messageSize)
+                        byteBuffer = expandAndLimitBuffer(byteBuffer, messageSize)
                     }
 
                     // 阻塞读取到需要的数据
@@ -213,33 +230,57 @@ public abstract class EventLoopHandler <: Runnable {
     /**
      * 检查报文是否已经读取完整
      */
-    private func checkMessageComplete(byteBuffer: ByteBuffer, status: MessageCompletedStatus) {
+    private func checkMessageComplete(byteBuffer: ByteBuffer, status: MessageCompletedStatus): ByteBuffer {
+        var resultBuffer = byteBuffer
         if (byteBuffer.position() == 0) {
             status.completed = false
-            return
+            return resultBuffer
         }
 
         session.messageCompleted(byteBuffer, status)
 
         if (let Some(messageSize) <- status.messageSize) {
             // 处理超出读取的部分
-            if (byteBuffer.position() > messageSize + 1) {
-                let exceeding = byteBuffer.position() - messageSize
-                if (exceeding > 0) {
+            if (byteBuffer.position() >= messageSize + 1) {
+                if (sliceExceedBuffer) {
+                    // 将当前消息的报文通过slice方式分割出来
+                    resultBuffer = sliceAndAttachBuffer(messageSize, byteBuffer)
+                } else {
                     // 将超出部分已经拷贝到attachment中
-                    copyToAttachBuffer(exceeding, byteBuffer)
+                    copyToAttachBuffer(messageSize, byteBuffer)
                 }
 
                 // 限制读取数据的长度为消息报文的长度, 不需要扩展
-                byteBuffer.limit(messageSize)
+                resultBuffer.limit(messageSize)
             }
         }
+
+        return resultBuffer
+    }
+
+    /**
+     * 分割出读取到的完整的消息报文，并将剩余部分设置到attachment中
+     */
+    private func sliceAndAttachBuffer(messageSize: Int64, byteBuffer: ByteBuffer): ByteBuffer {
+        // 将已经读取的报文分割出来
+        let slice = byteBuffer.slice(index: 0, length: messageSize)
+        slice.position(messageSize)
+
+        // 跳过已经读取到的报文
+        byteBuffer.skip(messageSize)
+        this.attachment = byteBuffer
+        return slice
     }
 
     /**
      * 将多余部分已经拷贝到attachment中
      */
-    private func copyToAttachBuffer(exceeding: Int64, byteBuffer: ByteBuffer): Unit {
+    private func copyToAttachBuffer(messageSize: Int64, byteBuffer: ByteBuffer): Unit {
+        let exceeding = byteBuffer.position() - messageSize
+        if (exceeding <= 0) {
+            return
+        }
+
         let remaingBuffer = allocator.allocate(exceeding)
         // 切割byteBuffer的position-exceeding..position区间，放入到remaingBuffer中
         remaingBuffer.put(byteBuffer.toArray(index: byteBuffer.position() - exceeding, length: exceeding))
@@ -252,11 +293,32 @@ public abstract class EventLoopHandler <: Runnable {
      * @throws TransportException
      */
     private func expandBuffer(byteBuffer: ByteBuffer): ByteBuffer {
+        if (byteBuffer.limit() > maxMessageSizeInBytes) {
+            throw TransportException(
+                "Too large message size: ${byteBuffer.limit()}, exceeding maxMessageSizeInBytes: ${maxMessageSizeInBytes}"
+            )
+        }
+
         if (byteBuffer.expandSupport) {
-            byteBuffer.expand()
+            var expandSize = byteBuffer.limit() << 1
+            if (expandSize > maxMessageSizeInBytes) {
+                expandSize = maxMessageSizeInBytes
+            }
+
+            byteBuffer.expandAndLimit(expandSize)
             return byteBuffer
         } else {
-            throw TransportException("Cloud not expand ByteBuffer ${byteBuffer}")
+            var expandSize = byteBuffer.limit() << 1
+            if (expandSize > maxMessageSizeInBytes) {
+                expandSize = maxMessageSizeInBytes
+            }
+
+            let expandBuffer = allocator.allocate(expandSize)
+            expandBuffer.put(byteBuffer.flip().toArray())
+            if (logger.isTraceEnabled()) {
+                logger.trace("Expand ${byteBuffer} to ${expandBuffer}")
+            }
+            return expandBuffer
         }
     }
 
@@ -265,12 +327,25 @@ public abstract class EventLoopHandler <: Runnable {
      *
      * @throws TransportException
      */
-    private func expandBuffer(byteBuffer: ByteBuffer, messageSize: Int64): ByteBuffer {
+    private func expandAndLimitBuffer(byteBuffer: ByteBuffer, messageSize: Int64): ByteBuffer {
+        if (messageSize > maxMessageSizeInBytes) {
+            throw TransportException(
+                "Too large message size: ${maxMessageSizeInBytes}, exceeding maxMessageSizeInBytes: ${maxMessageSizeInBytes}"
+            )
+        }
+
         if (byteBuffer.expandSupport) {
             byteBuffer.expandAndLimit(messageSize)
             return byteBuffer
         } else {
-            throw TransportException("Cloud not expand ByteBuffer ${byteBuffer}")
+            let expandBuffer = allocator.allocate(messageSize)
+            expandBuffer.put(byteBuffer.flip().toArray())
+            if (logger.isTraceEnabled()) {
+                logger.trace("Expand ${byteBuffer} to ${expandBuffer}")
+            }
+
+            expandBuffer.limit(messageSize)
+            return expandBuffer
         }
     }
 

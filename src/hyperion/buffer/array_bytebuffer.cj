@@ -34,7 +34,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
     /**
      * 数组起始位置跳过的字节数
      */
-    private let skipBytes: Int64
+    private var skipBytes: Int64
 
     /**
      * ByteBuffer的引用计数，池化和回收ByteBuffer使用
@@ -238,6 +238,29 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         return bufferVal.size - ix(positionVal)
     }
 
+    /**
+     * 从当前的起始位置ix(0)开始，跳过skipSize
+     *
+     * 需要当前的position大于skipSize时，才能调整
+     */
+    public func skip(skipSize: Int64): Buffer {
+        if (skipBytes < 0) {
+            throw IllegalArgumentException("Negative skipSize: ${skipBytes}")
+        }
+
+        if (positionVal < skipSize) {
+            throw IllegalArgumentException("The skipSize: ${skipSize} should less than postion: ${positionVal}")
+        }
+
+        // position, limit, capacity均要调整
+        this.positionVal = positionVal - skipSize
+        this.limitVal = limitVal - skipSize
+        this.capacityVal = capacityVal - skipSize
+        // 增加skipBytes
+        this.skipBytes = skipBytes + skipSize
+        return this
+    }
+
     public func slice(): ByteBuffer {
         let pos = positionVal
         let lim = limitVal
@@ -405,7 +428,10 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
      */
     public func toArray(): Array<Byte> {
         if (logger.isLoggable(LogLevel.TRACE)) {
-            logger.log(LogLevel.TRACE, "position: ${ix(positionVal)}, limit: ${ix(limitVal)}")
+            logger.log(
+                LogLevel.TRACE,
+                "ByteBuffer::toArray, slice [${ix(positionVal)}..${ix(limitVal)}] from ${toString()}"
+            )
         }
         return bufferVal[ix(positionVal)..ix(limitVal)]
     }
@@ -427,6 +453,12 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
                 "The sum of index ${index} and length ${length} is out of bounds, limit is ${limitVal}")
         }
 
+        if (logger.isLoggable(LogLevel.TRACE)) {
+            logger.log(
+                LogLevel.TRACE,
+                "ByteBuffer::toArray, slice [${ix(index)}..${ix(index + length)}] from ${toString()}"
+            )
+        }
         return bufferVal[ix(index)..ix(index + length)]
     }
 

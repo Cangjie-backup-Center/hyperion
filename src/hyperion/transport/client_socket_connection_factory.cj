@@ -86,6 +86,8 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
 
             let session = DefaultIoSession(conn, ioFilterChain)
             let handler = SimpleInboudEventLoopHandler(threadPool, session)
+            handler.setSliceExceedBuffer(socketOptions.sliceExceedBuffer)
+            handler.setMaxMessageSizeInBytes(socketOptions.maxMessageSizeInBytes)
             threadPool.addTask(handler)
 
             if (let Some(initializer) <- connInitializer) {
@@ -97,7 +99,7 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
             if (ex is PoolException) {
                 throw ex
             }
-            throw PoolException("Failure to create connection to ${address}", ex)
+            throw PoolException("Failure to create connection to ${address}, error: ${ex.message}", ex)
         }
     }
 

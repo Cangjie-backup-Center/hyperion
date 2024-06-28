@@ -41,6 +41,10 @@ public class EmptyByteBuffer <: ByteBuffer {
         return 0
     }
 
+    public func skip(skipSize: Int64): Buffer {
+        return this
+    }
+
     public func slice(): ByteBuffer {
         throw IndexOutOfBoundsException("Operation not supported by EmptyByteBuffer")
     }

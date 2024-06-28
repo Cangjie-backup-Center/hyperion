@@ -120,6 +120,8 @@ main() {
 
     // 是否开启每个连接一个写线程
     config.asyncWrite = true
+    // 通过slice方式减少数组拷贝
+    config.sliceExceedBuffer = true
 
     config.minConnections = maxConnections
     config.maxConnections = maxConnections

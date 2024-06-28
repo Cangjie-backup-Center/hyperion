@@ -59,12 +59,22 @@ public abstract class ByteBufferAllocator <: Equatable<ByteBufferAllocator> {
  *
  */
 public open class ArrayByteBufferAllocator <: ByteBufferAllocator {
+    private let expandSupport: Bool
     public init() {
         super(ByteBuffer.DEFAULT_INITIAL_CAPACITY)
+        // 默认支持扩展
+        this.expandSupport = true
     }
 
     public init(allocateSize: Int64) {
         super(allocateSize)
+        // 默认支持扩展
+        this.expandSupport = true
+    }
+
+    public init(allocateSize: Int64, expandSupport: Bool) {
+        super(allocateSize)
+        this.expandSupport = expandSupport
     }
 
     public open func allocate(): ByteBuffer {
@@ -78,7 +88,7 @@ public open class ArrayByteBufferAllocator <: ByteBufferAllocator {
             realAllocateSize = allocateSize
         }
 
-        return ArrayByteBuffer(realAllocateSize, expandSupport: true)
+        return ArrayByteBuffer(realAllocateSize, expandSupport: expandSupport)
     }
 
     public open func allocate(capacity: Int64, expandSupport: Bool): ArrayByteBuffer {
