@@ -299,7 +299,7 @@ public class EchoHanlder <: SingularMessageIoFilter {
 | 4字节 | 使用utf8编码的字符串的Byte数组的长度|
 | n字节 | 使用utf8编码的字符串的Byte数组|
 
-#### 3.4.2 实现接受响应消息的类
+#### 3.4.2 实现接收响应消息的类
 ```
 public class EchoResponse {
     private var exception: ?Exception = None
