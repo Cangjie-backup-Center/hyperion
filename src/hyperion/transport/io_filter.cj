@@ -39,6 +39,8 @@ public class IoFilterContext {
      */
     private var outMessages: LinkedList<Any> = LinkedList<Any>()
 
+    private var writePromise: ?WritePromise = None
+
     public func exceptionCaught(exception: Exception) {
         this.exception = exception
     }
@@ -53,6 +55,14 @@ public class IoFilterContext {
 
     public func clearException(): Unit {
         this.exception = None
+    }
+
+    public func setWritePromise(writePromise: WritePromise): Unit {
+        this.writePromise = writePromise
+    }
+
+    public func getWritePromise(): ?WritePromise {
+        return this.writePromise
     }
 
     public func offerMessage(out: Any) {
@@ -327,9 +337,7 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func outbound(session: Session, message: Any): ArrayList<ByteBuffer> {
-        let context = IoFilterContext()
-
+    public func outbound(context: IoFilterContext, session: Session, message: Any): ArrayList<ByteBuffer> {
         // 倒序方式处理
         var size = filters.size
         var outMessages = ArrayList<Any>()
@@ -364,8 +372,8 @@ public class IoFilterChain <: MessageCompletedHandler {
             }
         }
 
-        // 调用getAllMessages方法，而不是takeMessage方法，原因为一些IoFilter(例如LengthBasedFrameCodec)会放多个ByteBuffer消息
-        let writeMessages = context.getAllMessages()
+        // 调用takeAllMessages方法，而不是takeMessage方法，原因为一些IoFilter(例如LengthBasedFrameCodec)会放多个ByteBuffer消息
+        let writeMessages = context.takeAllMessages()
         if (writeMessages.isEmpty()) {
             throw TransportException("Empty outbound messages")
         }

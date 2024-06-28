@@ -33,6 +33,7 @@ from std import socket.SocketException
 from std import socket.SocketTimeoutException
 from std import sync.AtomicInt64
 from std import sync.ReentrantMutex
+from std import collection.concurrent.BlockingQueue
 import hyperion.logadapter.LoggerFactory
 import hyperion.logadapter.LogLevel
 import hyperion.objectpool.ExpirableItem
@@ -48,6 +49,8 @@ public open class SocketConnection <: Connection {
 
     private var readTimeout: ?Duration = None
 
+    private var asyncWrite: Bool = false
+
     private let remoteAddress: SocketAddress
 
     private let localAddress: SocketAddress
@@ -56,6 +59,8 @@ public open class SocketConnection <: Connection {
 
     private let writeLock = ReentrantMutex()
 
+    private let writeEventLoop = AtomicOptionReference<WriteEventLoopHandler>()
+
     private var closed = false
 
     protected var invalidated = false
@@ -63,7 +68,7 @@ public open class SocketConnection <: Connection {
     private let expirableDelegate = ExpirableItem()
 
     public init(socket: StreamingSocket) {
-        this.id = idGenerator.fetchAnd(1)
+        this.id = idGenerator.fetchAdd(1)
         this.socket = socket
         // 避免Socket被对方关闭后，调用hashcode和equals比较连接出错
         this.remoteAddress = socket.remoteAddress
@@ -78,6 +83,13 @@ public open class SocketConnection <: Connection {
         if (let Some(idleTimeout) <- options.idleTimeout) {
             this.idleTimeout = idleTimeout
         }
+
+        this.asyncWrite = options.asyncWrite
+        if (asyncWrite) {
+            let created = WriteEventLoopHandler(this)
+            created.setWriteThreadIdleTimeout(options.writeThreadIdleTimeout)
+            writeEventLoop.compareAndSwap(None, created)
+        }
     }
 
     public mut prop idleTimeout: ?Duration {
@@ -87,6 +99,10 @@ public open class SocketConnection <: Connection {
         set(value) {
             expirableDelegate.idleTimeout = value
         }
+    }
+
+    public func isAsyncWrite(): Bool {
+        return this.asyncWrite
     }
 
     public func cancelExpireTime(): Unit {
@@ -110,8 +126,137 @@ public open class SocketConnection <: Connection {
         listeners.append(listener)
     }
 
+    public func realWrite(buffer: Array<Byte>): Unit {
+        checkOpen()
+        try {
+            if (logger.isTraceEnabled()) {
+                logger.log(LogLevel.TRACE, "Real write buffer[${0}..${buffer.size}] by ${this}")
+            }
+
+            socket.write(buffer)
+        } catch (ex: SocketException | SocketTimeoutException | IOException) {
+            close(markInvalid: true)
+            logger.log(
+                LogLevel.ERROR,
+                "Failure to write message",
+                ex
+            )
+            throw TransportException("Failure to write message", ex)
+        }
+    }
+
+    public func realWrite(buffers: Array<Array<Byte>>): Unit {
+        checkOpen()
+        try {
+            for (buffer in buffers) {
+                if (logger.isTraceEnabled()) {
+                    logger.log(LogLevel.TRACE, "Real write buffer[${0}..${buffer.size}] by ${this}")
+                }
+                socket.write(buffer)
+            }
+        } catch (ex: SocketException | SocketTimeoutException | IOException) {
+            close(markInvalid: true)
+            logger.log(
+                LogLevel.ERROR,
+                "Failure to write message",
+                ex
+            )
+            throw TransportException("Failure to write message", ex)
+        }
+    }
+
+    public func realWrite(buffer: Array<Byte>, promise: WritePromise): Unit {
+        checkOpen()
+        try {
+            if (logger.isTraceEnabled()) {
+                logger.log(LogLevel.TRACE, "Real write buffer[${0}..${buffer.size}] by ${this}")
+            }
+
+            promise.beforeWrite()
+            socket.write(buffer)
+            promise.setSuccess()
+        } catch (ex: SocketException | SocketTimeoutException | IOException) {
+            promise.setFailure(ex)
+
+            close(markInvalid: true)
+            logger.log(
+                LogLevel.ERROR,
+                "Failure to write message",
+                ex
+            )
+            throw TransportException("Failure to write message", ex)
+        }
+    }
+
+    public func realWrite(buffers: Array<Array<Byte>>, promise: WritePromise): Unit {
+        checkOpen()
+        try {
+            promise.beforeWrite()
+            for (buffer in buffers) {
+                if (logger.isTraceEnabled()) {
+                    logger.log(LogLevel.TRACE, "Real write buffer[${0}..${buffer.size}] by ${this}")
+                }
+                socket.write(buffer)
+            }
+
+            promise.setSuccess()
+        } catch (ex: SocketException | SocketTimeoutException | IOException) {
+            promise.setFailure(ex)
+
+            close(markInvalid: true)
+            logger.log(
+                LogLevel.ERROR,
+                "Failure to write message",
+                ex
+            )
+            throw TransportException("Failure to write message", ex)
+        }
+    }
+
+    private func doSyncWrite(buffer: Array<Byte>) {
+        synchronized(writeLock) {
+            realWrite(buffer)
+        }
+    }
+
+    private func doSyncWrite(buffers: Array<Array<Byte>>) {
+        synchronized(writeLock) {
+            realWrite(buffers)
+        }
+    }
+
+    private func doSyncWrite(buffer: Array<Byte>, promise: WritePromise) {
+        synchronized(writeLock) {
+            realWrite(buffer, promise)
+        }
+    }
+
+    private func doSyncWrite(buffers: Array<Array<Byte>>, promise: WritePromise) {
+        synchronized(writeLock) {
+            realWrite(buffers, promise)
+        }
+    }
+
+    private func doAsyncWrite(writeEvent: WriteEvent) {
+        if (let Some(writeEventLoop) <- writeEventLoop.load()) {
+            writeEventLoop.offerWriteEvent(writeEvent)
+        } else {
+            throw TransportException("Async write messsage failure, WriteEventLoopHandler is not initialized")
+        }
+    }
+
     public func write(buffer: Array<Byte>): Unit {
-        write(buffer, 0, buffer.size)
+        checkOpen()
+
+        if (logger.isTraceEnabled()) {
+            logger.log(LogLevel.TRACE, "Write buffer[${0}..${buffer.size}] by ${this}")
+        }
+
+        if (asyncWrite) {
+            doAsyncWrite(WriteEvent(buffer, promise: None))
+        } else {
+            doSyncWrite(buffer)
+        }
     }
 
     public func write(buffer: Array<Byte>, startPos: Int64, length: Int64): Unit {
@@ -131,28 +276,94 @@ public open class SocketConnection <: Connection {
             )
         }
 
-        try {
-            synchronized(writeLock) {
-                let slice = buffer[startPos..startPos + length]
+        if (logger.isTraceEnabled()) {
+            logger.log(LogLevel.TRACE, "Write buffer[${startPos}..${startPos + length}] by ${this}")
+        }
 
-                if (logger.isTraceEnabled()) {
-                    logger.log(LogLevel.TRACE, "Write buffer[${startPos}..${startPos + length}] by ${this}")
-                }
-                socket.write(slice)
-            }
-        } catch (ex: SocketException | SocketTimeoutException | IOException) {
-            close(markInvalid: true)
-            logger.log(
-                LogLevel.ERROR,
-                "Failure to write message",
-                ex
+        let slice = buffer[startPos..startPos + length]
+        if (asyncWrite) {
+            doAsyncWrite(WriteEvent(slice, promise: None))
+        } else {
+            doSyncWrite(buffer)
+        }
+    }
+
+    public func write(buffer: Array<Byte>, promise: WritePromise): Unit {
+        checkOpen()
+
+        if (logger.isTraceEnabled()) {
+            logger.log(LogLevel.TRACE, "Write buffer[${0}..${buffer.size}] by ${this}")
+        }
+
+        if (asyncWrite) {
+            doAsyncWrite(WriteEvent(buffer, promise: promise))
+        } else {
+            doSyncWrite(buffer, promise)
+        }
+    }
+
+    public func write(buffer: Array<Byte>, startPos: Int64, length: Int64, promise: WritePromise): Unit {
+        checkOpen()
+
+        if (startPos < 0) {
+            throw IllegalArgumentException("Wrong start position: ${startPos}")
+        }
+
+        if (length < 0) {
+            throw IllegalArgumentException("Wrong length: ${length}")
+        }
+
+        if (startPos + length > buffer.size) {
+            throw IllegalArgumentException(
+                "Index out of range: ${startPos + length},  start position: ${startPos}, length: ${length}, array size: ${buffer.size}"
             )
-            throw TransportException("Failure to write message", ex)
+        }
+
+        if (logger.isTraceEnabled()) {
+            logger.log(LogLevel.TRACE, "Write buffer[${startPos}..${startPos + length}] by ${this}")
+        }
+
+        let slice = buffer[startPos..startPos + length]
+        if (asyncWrite) {
+            doAsyncWrite(WriteEvent(slice, promise: promise))
+        } else {
+            doSyncWrite(buffer, promise)
+        }
+    }
+
+    public func write(buffer: ByteBuffer, promise: WritePromise): Unit {
+        write(buffer.toArray(), promise)
+    }
+
+    public func write(buffers: Array<ByteBuffer>, promise: WritePromise): Unit {
+        let complex = Array<Array<Byte>>(buffers.size, item: Array<Byte>())
+        for (i in 0..buffers.size) {
+            complex[i] = buffers[i].toArray()
+        }
+
+        if (asyncWrite) {
+            let writeItem = WriteEvent(complex, promise: promise)
+            doAsyncWrite(writeItem)
+        } else {
+            doSyncWrite(complex, promise)
         }
     }
 
     public func write(buffer: ByteBuffer): Unit {
         write(buffer.toArray())
+    }
+
+    public func write(buffers: Array<ByteBuffer>): Unit {
+        let complex = Array<Array<Byte>>(buffers.size, item: Array<Byte>())
+        for (i in 0..buffers.size) {
+            complex[i] = buffers[i].toArray()
+        }
+        if (asyncWrite) {
+            let writeItem = WriteEvent(complex, promise: None)
+            doAsyncWrite(writeItem)
+        } else {
+            doSyncWrite(complex)
+        }
     }
 
     public func read(buffer: Array<Byte>): Int64 {
@@ -426,10 +637,15 @@ public open class SocketConnection <: Connection {
         return "SocketConnection[id: ${id}, socket: ${socket}]"
     }
 
+    public open func simpleName() {
+        return "L${localAddress.port}-R${remoteAddress.port}"
+    }
+
+    @OverflowWrapping
     public override func hashCode(): Int64 {
-        var hashCode = 53 * id
-        hashCode = hashCode * remoteAddress.hashCode()
-        hashCode = hashCode * localAddress.hashCode()
+        var hashCode = 57 * id
+        hashCode = hashCode + remoteAddress.hashCode()
+        hashCode = hashCode + localAddress.hashCode()
         return hashCode
     }
 

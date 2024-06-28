@@ -121,4 +121,28 @@ public open class TcpSocketOptions {
             this.idleTimeoutVal = v
         }
     }
+
+    // 异步写数据
+    private var asyncWriteVal: Bool = false
+
+    public mut prop asyncWrite: Bool {
+        get() {
+            asyncWriteVal
+        }
+        set(v) {
+            this.asyncWriteVal = v
+        }
+    }
+
+    // 写线程空闲超时时间
+    private var writeThreadIdleTimeoutVal: Duration = Duration.second * 60
+
+    public mut prop writeThreadIdleTimeout: Duration {
+        get() {
+            writeThreadIdleTimeoutVal
+        }
+        set(v) {
+            this.writeThreadIdleTimeoutVal = v
+        }
+    }
 }

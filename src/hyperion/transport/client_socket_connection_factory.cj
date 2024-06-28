@@ -94,6 +94,9 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
 
             return conn
         } catch (ex: Exception) {
+            if (ex is PoolException) {
+                throw ex
+            }
             throw PoolException("Failure to create connection to ${address}", ex)
         }
     }

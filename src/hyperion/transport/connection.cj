@@ -31,9 +31,15 @@ from std import io.OutputStream
 public interface Connection <: Resource & Expirable & Equatable<Connection> & Hashable & ToString {
     func addListener(listener: ConnectionLister): Unit
 
+    func isAsyncWrite(): Bool
+
     func write(buffer: Array<Byte>): Unit
 
     func write(buffer: Array<Byte>, startPos: Int64, length: Int64): Unit
+
+    func write(buffer: Array<Byte>, promise: WritePromise): Unit
+
+    func write(buffer: Array<Byte>, startPos: Int64, length: Int64, promise: WritePromise): Unit
 
     func read(buffer: Array<Byte>): Int64
 
@@ -44,6 +50,12 @@ public interface Connection <: Resource & Expirable & Equatable<Connection> & Ha
     func readFully(buffer: Array<Byte>, startPos: Int64, length: Int64): Int64
 
     func write(buffer: ByteBuffer): Unit
+
+    func write(buffers: Array<ByteBuffer>): Unit
+
+    func write(buffer: ByteBuffer, promise: WritePromise): Unit
+
+    func write(buffers: Array<ByteBuffer>, promise: WritePromise): Unit
 
     func read(buffer: ByteBuffer): Int64
 
@@ -66,6 +78,8 @@ public interface Connection <: Resource & Expirable & Equatable<Connection> & Ha
     func close(): Unit
 
     func close(markInvalid!: Bool): Unit
+
+    func simpleName(): String
 }
 
 public interface ConnectionLister {

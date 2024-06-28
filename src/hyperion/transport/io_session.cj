@@ -59,6 +59,20 @@ public interface Session <: Resource {
      */
     func writeAndFlushMessage(message: Any): Unit
 
+    /**
+     * 写消息
+     *
+     * @throws TransportException
+     */
+    func writeMessage(message: Any, writePromise: WritePromise): Unit
+
+    /**
+     * 写消息并刷新缓冲区
+     *
+     * @throws TransportException
+     */
+    func writeAndFlushMessage(message: Any, writePromise: WritePromise): Unit
+
     func flush(): Unit
 
     func isClosed(): Bool
@@ -98,8 +112,6 @@ public open class DefaultSession <: Session {
     private let attributes = AtomicOptionReference<ConcurrentHashMap<String, Any>>()
 
     private let closed = AtomicBool(false)
-
-    private let writeMessageLock = ReentrantMutex()
 
     public init(connection: Connection, filterChain: IoFilterChain) {
         this.connectionVal = connection
@@ -156,14 +168,32 @@ public open class DefaultSession <: Session {
      * @throws TransportException
      */
     public open func writeMessage(message: Any): Unit {
+        let context = IoFilterContext()
+        writeMessage(message, context)
+    }
+
+    /**
+     * 写出消息
+     *
+     * @throws TransportException
+     */
+    private func writeMessage(message: Any, context: IoFilterContext): Unit {
         checkStatus()
-        let bufferList = filterChainVal.outbound(this, message)
+        let bufferList = filterChainVal.outbound(context, this, message)
         try {
-            synchronized(writeMessageLock) {
-                if (bufferList.size > 0) {
-                    for (buffer in bufferList) {
-                        connectionVal.write(buffer)
-                    }
+            if (let Some(writePromise) <- context.getWritePromise()) {
+                if (bufferList.size == 1) {
+                    connectionVal.write(bufferList[0], writePromise)
+                } else if (bufferList.size > 1) {
+                    connectionVal.write(bufferList.toArray(), writePromise)
+                } else {
+                    throw TransportException("None message available for writting")
+                }
+            } else {
+                if (bufferList.size == 1) {
+                    connectionVal.write(bufferList[0])
+                } else if (bufferList.size > 1) {
+                    connectionVal.write(bufferList.toArray())
                 } else {
                     throw TransportException("None message available for writting")
                 }
@@ -184,8 +214,27 @@ public open class DefaultSession <: Session {
         flush()
     }
 
+    public func writeMessage(message: Any, writePromise: WritePromise): Unit {
+        let context = IoFilterContext()
+        context.setWritePromise(writePromise)
+        writeMessage(message, context)
+    }
+
+    /**
+     * 写出消息并刷新缓冲区
+     *
+     * @throws TransportException
+     */
+    public open func writeAndFlushMessage(message: Any, writePromise: WritePromise): Unit {
+        checkStatus()
+        writeMessage(message, writePromise)
+        flush()
+    }
+
     public open func flush(): Unit {
-        connection.flush()
+        if (!connection.isAsyncWrite()) {
+            connection.flush()
+        }
     }
 
     protected open func checkStatus() {

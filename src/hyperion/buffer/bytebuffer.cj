@@ -450,7 +450,7 @@ public abstract class ByteBuffer <: Buffer & ToString {
 
     public func limit(limit: Int64): Buffer {
         if (limit > capacityVal) {
-            throw IllegalArgumentException("Out of bound limit: ${limit}, capacity is ${capacityVal}")
+            throw IllegalArgumentException("Out of bound new limit: ${limit}, position is ${positionVal}, current limit is ${limitVal}, capacity is ${capacityVal}")
         }
 
         this.limitVal = limit
@@ -486,7 +486,7 @@ public abstract class ByteBuffer <: Buffer & ToString {
     public func expandAndLimit(limit: Int64): ByteBuffer {
         if (limit > capacityVal) {
             if (!this.expandSupportVal) {
-                throw IllegalArgumentException("Out of bound limit: ${limitVal}, capacity is ${capacityVal}")
+                throw IllegalArgumentException("Out of bound new limit: ${limit}, position is ${positionVal}, current limit is ${limitVal}, capacity is ${capacityVal}")
             }
 
             expandCapacity(limit)
