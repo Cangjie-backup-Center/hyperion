@@ -23,12 +23,13 @@
 
 from std import argopt.ArgOpt
 from std import collection.LinkedList
+from std import collection.ArrayList
 from std import collection.concurrent.BlockingQueue
 from std import convert.Parsable
+from std import format.Formatter
 from std import os.getArgs
 from std import runtime.GC
 from std import sync.sleep
-from std import sync.AtomicBool
 from std import sync.AtomicInt64
 from std import sync.Barrier
 from std import time.DateTime
@@ -56,17 +57,22 @@ let DEFAULT_HOST = "127.0.0.1"
 let DEFAULT_PORT: UInt16 = 8090
 let DEFAULT_THRED_COUNT = 100
 let DEFAULT_TOTAL_REQUEST_COUNT = 10000000
+let DEFAULT_MAX_CONNECTION = 1
 let message = "Hello, world!"
 
 let HOST_ARG = "--host"
 let PORT_ARG = "--port"
 let THREAD_COUNT_ARG = "--threadCount"
 let TOTAL_REQUEST_COUNT = "--totalRequestCount"
-let LONG_ARG_LIST: Array<String> = Array<String>(["host=", "port=", "threadCount=", "totalRequestCount="])
+let MAX_CONNECTIONS = "--maxConnections"
+let LONG_ARG_LIST: Array<String> = Array<String>(
+    ["host=", "port=", "threadCount=", "totalRequestCount=", "maxConnections="])
 
 main() {
     // LoggerFactory.setLevel(LogLevel.TRACE)
-    println("Usage: benchmark_client/build/release/bin/main --host=127.0.0.1 --port=8090 --threadCount=100 --totalRequestCount=10000000")
+    println(
+        "Usage: benchmark_client/build/release/bin/main --host=127.0.0.1 --port=8090  --maxConnections=1 --threadCount=100 --totalRequestCount=10000000"
+    )
     let args = getArgs()
     if (args.size > 0) {
         println("Command line args: ${args}")
@@ -79,6 +85,7 @@ main() {
     var port = DEFAULT_PORT
     var threadCount = DEFAULT_THRED_COUNT
     var totalRequestCount = DEFAULT_TOTAL_REQUEST_COUNT
+    var maxConnections = DEFAULT_MAX_CONNECTION
     if (let Some(argHost) <- argOpt.getArg(HOST_ARG)) {
         host = argHost
     }
@@ -95,9 +102,14 @@ main() {
         totalRequestCount = Int64.parse(argTotalRequestCount)
     }
 
+    if (let Some(argMaxConnections) <- argOpt.getArg(MAX_CONNECTIONS)) {
+        maxConnections = Int64.parse(argMaxConnections)
+    }
+
     println("Server: ${host}:${port}")
     println("Thread count: ${threadCount}")
     println("Total request count: ${totalRequestCount}")
+    println("Max connections: ${maxConnections}")
 
     let config = ClientEndpointConfig()
     config.host = host
@@ -106,8 +118,11 @@ main() {
     config.readTimeout = Duration.second * 60
     config.writeTimeout = Duration.second * 30
 
-    config.minConnections = 1
-    config.maxConnections = 1
+    // 是否开启每个连接一个写线程
+    config.asyncWrite = true
+
+    config.minConnections = maxConnections
+    config.maxConnections = maxConnections
 
     // 客户端使用的线程池
     let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)
@@ -131,69 +146,106 @@ main() {
     println("Start ClientTcpEndpoint")
 
     // 创建会话
-    try (session = tcpEndpoint.createSession()) {
-        // 发送消息，并收取对应的响应
-        for (i in 1..=100) {
-            let echoRequest = EchoRequest(i, "Message${i}")
-            println("Send message: ${echoRequest}")
-            session.writeAndFlushMessage(echoRequest)
+    let sessions = getSessions(tcpEndpoint, maxConnections)
+    // 发送消息，并收取对应的响应
+    for (i in 0..=100) {
+        let echoRequest = EchoRequest(i, "Message${i}")
+        println("Send message: ${echoRequest}")
+        sessions[i % sessions.size].writeAndFlushMessage(echoRequest)
 
-            try {
-                let echoResponse = echoRequest.waitForResponse()
-                println("Client receive message: ${echoResponse}")
-            } catch (ex: Exception) {
-                ex.printStackTrace()
-            }
+        try {
+            let echoResponse = echoRequest.waitForResponse()
+            println("Client receive message: ${echoResponse}")
+        } catch (ex: Exception) {
+            ex.printStackTrace()
         }
     }
 
-    let barrier = Barrier(threadCount)
+    let barrier = Barrier(threadCount + 1)
+    var executeNum = totalRequestCount / threadCount
+    if (totalRequestCount % threadCount > 0) {
+        executeNum = executeNum + 1
+    }
+    let loopCount = executeNum
+    let finalTotalRequestCount = totalRequestCount
     // 启动压测线程
-    let session = tcpEndpoint.createSession()
     for (i in 1..=threadCount) {
-        var executeNum = totalRequestCount / threadCount
-        if (totalRequestCount % threadCount > 0) {
-            executeNum = executeNum + 1
-        }
-        let loopCount = executeNum
-
         spawn {
              =>
-            let task = PerformanceTask(session, loopCount, message, barrier)
+            let task = PerformanceTask(sessions, finalTotalRequestCount, loopCount, message, barrier)
             task.run()
         }
     }
 
-    println("Start All Threads")
+    var startTime = DateTime.now()
+    barrier.wait()
+    let startDateFromat = formatDateTime(startTime);
+    println("${startDateFromat}, start bench mark");
 
     // statistic tps
-    var lastTime = DateTime.now()
     var lastCount = 0
+    var lastTime = startTime
     while (true) {
         sleep(Duration.second * 10);
-        let now = DateTime.now()
+        if (TaskController.stopTime.load() != 0) {
+            break;
+        }
+
         let currentCount = TaskController.totalInvokeCount.load()
+        let now = DateTime.now()
+        let formatDate = formatDateTime(now)
         let delatCount = currentCount - lastCount
-        let tps = delatCount * 1000 / (now.toUnixTimeStamp().toMilliseconds() -
-            lastTime.toUnixTimeStamp().toMilliseconds());
+        let tps = currentCount * 1000 / (now.toUnixTimeStamp().toMilliseconds() -
+            startTime.toUnixTimeStamp().toMilliseconds())
+        let delatTps = delatCount * 1000 / (now.toUnixTimeStamp().toMilliseconds() -
+            lastTime.toUnixTimeStamp().toMilliseconds())
         lastCount = currentCount
         lastTime = now
-        println("Total count: ${currentCount}, TPS: ${tps}")
+        println("${formatDate}, total count: ${currentCount}, total tps: ${tps}, immediately tps: ${delatTps}")
 
         if (totalRequestCount != -1 && (currentCount >= totalRequestCount)) {
             if (TaskController.running.load()) {
                 TaskController.running.compareAndSwap(true, false)
             }
         }
-
-        if (tps <= 0) {
-            break;
-        }
     }
+
+    let endTimeMills = TaskController.stopTime.load()
+    let endDateTime = DateTime.fromUnixTimeStamp(Duration.millisecond * endTimeMills)
+    let endDateFromat = formatDateTime(endDateTime);
+    let totalCount = TaskController.totalInvokeCount.load()
+    let totalTps = totalCount * 1000 / (endTimeMills - startTime.toUnixTimeStamp().toMilliseconds());
+    println("${endDateFromat}, total count: ${totalCount}  final tps: ${totalTps}.")
 
     println("Stop BenchMarkClient")
     // GC后打HeapDump，查看是否有内存泄露
     GC(heavy: false)
 
     sleep(Duration.minute * 5)
+}
+
+/**
+ * 预先创建多个Session
+ */
+func getSessions(tcpEndpoint: ClientTcpEndpoint, count: Int64): Array<Session> {
+    let sessionList = ArrayList<Session>()
+    for (i in 0..count) {
+        let session = tcpEndpoint.createSession()
+        println("Created ${i + 1} session")
+        sessionList.append(session)
+    }
+    return sessionList.toArray()
+}
+
+func formatDateTime(dateTime: DateTime): String {
+    let year = dateTime.year
+    let month = dateTime.monthValue
+    let day = dateTime.dayOfMonth
+    let hour = dateTime.hour
+    let minute = dateTime.minute
+    let second = dateTime.second
+    let millSecond = dateTime.nanosecond / (1000 * 1000)
+
+    return year.format("04") + "-" + month.format("02") + "-" + day.format("02") + "-" + hour.format("02") + ":" +
+        minute.format("02") + ":" + second.format("02") + "." + millSecond.format("03")
 }

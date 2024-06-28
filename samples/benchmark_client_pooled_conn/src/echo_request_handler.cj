@@ -21,9 +21,9 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
- from std import convert.Parsable
- from std import collection.concurrent.ConcurrentHashMap
- from hyperion import hyperion.transport.Connection
+from std import convert.Parsable
+from std import collection.concurrent.ConcurrentHashMap
+from hyperion import hyperion.transport.Connection
 
 public class EchoRequestHandler <: SingularMessageIoFilter {
 
@@ -36,7 +36,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
         if (let Some(responseMessage) <- inMessage as String) {
             let arrays = responseMessage.split(":")
-            if (arrays.size ==2) {
+            if (arrays.size == 2) {
                 let id = Int64.parse(arrays[0])
                 let message = arrays[1]
                 let echoResponse = EchoResponse(id, message)
@@ -45,7 +45,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
                 if (let Some(echoRequest) <- requestMap.remove(id)) {
                     echoRequest.setResponse(echoResponse)
                 } else {
-                    println("Drop message: ${responseMessage}")    
+                    println("Drop message: ${responseMessage}")
                 }
             } else {
                 println("Drop message: ${responseMessage}")
@@ -72,7 +72,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
      *  处理出栈消息
      */
     public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
-        if (let Some(echoRequest) <- outMessage as EchoRequest) {            
+        if (let Some(echoRequest) <- outMessage as EchoRequest) {
             let writeMessage = echoRequest.getMessageId().toString() + ":" + echoRequest.getMessage()
             context.offerMessage(writeMessage)
 

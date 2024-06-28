@@ -27,4 +27,6 @@ public class TaskController {
     static let requestIdGenerator = AtomicInt64(300)
 
     static let running = AtomicBool(true)
+
+    static let stopTime = AtomicInt64(0)
 }

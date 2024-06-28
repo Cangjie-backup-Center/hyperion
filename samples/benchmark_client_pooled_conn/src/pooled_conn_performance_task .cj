@@ -21,9 +21,12 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-public class PooledConnPerformanceTask {
+from std import sync.AtomicBool
 
+public class PooledConnPerformanceTask {
     let tcpEndpoint: ClientTcpEndpoint
+
+    private let totalRequestCount: Int64
 
     private let executeNum: Int64
 
@@ -31,8 +34,15 @@ public class PooledConnPerformanceTask {
 
     private let barrier: Barrier
 
-    public init(tcpEndpoint: ClientTcpEndpoint, executeNum: Int64, message: String, barrier: Barrier) {
+    public init(
+        tcpEndpoint: ClientTcpEndpoint,
+        totalRequestCount: Int64,
+        executeNum: Int64,
+        message: String,
+        barrier: Barrier
+    ) {
         this.tcpEndpoint = tcpEndpoint
+        this.totalRequestCount = totalRequestCount
         this.executeNum = executeNum
         this.message = message
         this.barrier = barrier
@@ -52,7 +62,14 @@ public class PooledConnPerformanceTask {
 
             try {
                 let echoResponse = echoRequest.waitForResponse()
-                TaskController.totalInvokeCount.fetchAdd(1)
+
+                if (TaskController.stopTime.load() == 0) {
+                    let totalCount = TaskController.totalInvokeCount.fetchAdd(1)
+                    if (totalCount + 1 >= totalRequestCount) {
+                        // 设置停止时间
+                        TaskController.stopTime.compareAndSwap(0, DateTime.now().toUnixTimeStamp().toMilliseconds());
+                    }
+                }
                 i++
             } catch (ex: Exception) {
                 ex.printStackTrace()

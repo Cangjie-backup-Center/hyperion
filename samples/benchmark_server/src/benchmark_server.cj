@@ -28,6 +28,7 @@ from std import os.getArgs
 from std import time.Duration
 from std import time.DurationExtension
 from std import sync.sleep
+from hyperion import hyperion.logadapter.*
 from hyperion import hyperion.buffer.ByteBuffer
 from hyperion import hyperion.transport.LengthBasedFrameCodec
 from hyperion import hyperion.transport.LengthBasedFrameEncoder
@@ -48,12 +49,12 @@ from hyperion import hyperion.threadpool.ThreadPool
 let DEFAULT_HOST = "0.0.0.0"
 let DEFAULT_PORT: UInt16 = 8090
 
-
 let HOST_ARG = "--host"
 let PORT_ARG = "--port"
 let LONG_ARG_LIST: Array<String> = Array<String>(["host=", "port="])
 
 main() {
+    // LoggerFactory.setLevel(LogLevel.TRACE)
     println("Usage: benchmark_server/build/release/bin/main --host=0.0.0.0 --port=8090")
     let args = getArgs()
     if (args.size > 0) {
@@ -83,6 +84,7 @@ main() {
     config.writeTimeout = Duration.second * 30
     config.reuseAddress = false
     config.reusePort = true
+    config.asyncWrite = true
 
     // 服务端使用的线程池
     let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)
