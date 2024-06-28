@@ -120,8 +120,10 @@ main() {
 
     // 是否开启每个连接一个写线程
     config.asyncWrite = true
-    // 通过slice方式减少数组拷贝
+    // 是否通过切片方式减少数组拷贝
     config.sliceExceedBuffer = true
+    // 是否将ByteBuffer池化重用
+    config.usePooledBufferAllocator = true
 
     config.minConnections = maxConnections
     config.maxConnections = maxConnections

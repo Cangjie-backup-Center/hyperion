@@ -117,11 +117,14 @@ main() {
     config.readTimeout = Duration.second * 60
     config.writeTimeout = Duration.second * 30
 
-    // 是否使用允许借出的资源能被多个线程同时使用的对象池
+    // 是否允许借出的连接被多个线程同时使用
     config.useNonExclusiveObjectPool = false
-
     // 是否开启每个连接一个写线程
     config.asyncWrite = true
+    // 是否通过切片方式减少数组拷贝
+    config.sliceExceedBuffer = true
+    // 是否将ByteBuffer池化重用
+    config.usePooledBufferAllocator = true
 
     config.minConnections = maxConnections
     config.maxConnections = maxConnections
