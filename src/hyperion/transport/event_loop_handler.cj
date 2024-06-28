@@ -78,7 +78,7 @@ public abstract class EventLoopHandler <: Runnable {
 
     public func run() {
         try {
-            doEventLoopProces(session.connection)
+            doEventLoopProcess(session.connection)
         } catch (ex: Exception) {
             logger.log(LogLevel.ERROR, "Failure to process message on connection ${session.connection}", ex)
         }
@@ -87,13 +87,13 @@ public abstract class EventLoopHandler <: Runnable {
     /**
      * 读取消息
      */
-    private func doEventLoopProces(connection: Connection) {
+    private func doEventLoopProcess(connection: Connection) {
         var byteBuffer = getBuffer()
         let status = MessageCompletedStatus()
-        var redCount = 0
+        var readCount = 0
         var soTimeoutTimes = 0
         var startReadingTime = DateTime.now()
-        while (redCount != -1) {
+        while (readCount != -1) {
             try {
                 checkMessageComplete(byteBuffer, status)
                 if (status.completed) {
@@ -112,7 +112,7 @@ public abstract class EventLoopHandler <: Runnable {
                     }
 
                     // 阻塞读取到需要的数据
-                    redCount = connection.readFully(byteBuffer)
+                    readCount = connection.readFully(byteBuffer)
                 } else {
                     if (!byteBuffer.hasRemaining()) {
                         // 扩展容量
@@ -120,7 +120,7 @@ public abstract class EventLoopHandler <: Runnable {
                     }
 
                     // 尝试读取一些数据
-                    redCount = connection.read(byteBuffer)
+                    readCount = connection.read(byteBuffer)
                 }
 
                 // 取消超时时间

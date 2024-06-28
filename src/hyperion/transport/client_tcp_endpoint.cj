@@ -75,12 +75,85 @@ public open class ClientEndpointConfig <: TcpSocketOptions {
         }
     }
 
+    private var evictionIntervalsVal: Duration = Duration.second * 10
+
+    public mut prop evictionIntervals: Duration {
+        get() {
+            return evictionIntervalsVal
+        }
+        set(value) {
+            this.evictionIntervalsVal = value
+        }
+    }
+
+    private var lifoVal: Bool = true
+
+    public mut prop lifo: Bool {
+        get() {
+            return lifoVal
+        }
+        set(value) {
+            this.lifoVal = value
+        }
+    }
+
+    private var testOnCreateVal: Bool = false
+
+    public mut prop testOnCreate: Bool {
+        get() {
+            return testOnCreateVal
+        }
+        set(value) {
+            this.testOnCreateVal = value
+        }
+    }
+
+    private var testOnBorrowVal: Bool = false
+
+    public mut prop testOnBorrow: Bool {
+        get() {
+            return testOnBorrowVal
+        }
+        set(value) {
+            this.testOnBorrowVal = value
+        }
+    }
+
+    private var testOnReturnVal: Bool = false
+
+    public mut prop testOnReturn: Bool {
+        get() {
+            return testOnReturnVal
+        }
+        set(value) {
+            this.testOnReturnVal = value
+        }
+    }
+
+    private var testWhileIdleVal: Bool = false
+
+    public mut prop testWhileIdle: Bool {
+        get() {
+            return testWhileIdleVal
+        }
+        set(value) {
+            this.testWhileIdleVal = value
+        }
+    }
+
     public func getPoolConfig(): PoolConfig {
         let poolConfig = PoolConfig()
         poolConfig.minActiveSize = minConnections
         poolConfig.maxActiveSize = maxConnections
         poolConfig.idleTimeout = idleTimeout
         poolConfig.borrowTimeout = waitConnectionTimeout
+        poolConfig.lifo = lifo
+        poolConfig.evictionIntervals = evictionIntervals
+        poolConfig.testOnCreate = testOnCreate
+        poolConfig.testOnBorrow = testOnBorrow
+        poolConfig.testOnReturn = testOnReturn
+        poolConfig.testWhileIdle = testWhileIdle
+
         return poolConfig
     }
 }

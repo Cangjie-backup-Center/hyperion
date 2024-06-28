@@ -405,8 +405,8 @@ public open class SocketConnection <: Connection {
         try {
             if (!closed) {
                 closed = true
-                if (logger.isTraceEnabled()) {
-                    logger.log(LogLevel.TRACE, "Close ${this}")
+                if (logger.isDebugEnabled()) {
+                    logger.debug("Close ${this}")
                 }
 
                 socket.close()

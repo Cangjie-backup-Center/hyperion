@@ -27,6 +27,7 @@ from std import collection.concurrent.BlockingQueue
 from std import collection.concurrent.ConcurrentHashMap
 from std import sync.AtomicBool
 from std import sync.ReentrantMutex
+from std import sync.AtomicOptionReference
 import hyperion.logadapter.LoggerFactory
 import hyperion.logadapter.LogLevel
 
@@ -94,7 +95,7 @@ public open class DefaultSession <: Session {
 
     private let filterChainVal: IoFilterChain
 
-    private let attributes = ConcurrentHashMap<String, Any>()
+    private let attributes = AtomicOptionReference<ConcurrentHashMap<String, Any>>()
 
     private let closed = AtomicBool(false)
 
@@ -118,20 +119,35 @@ public open class DefaultSession <: Session {
     }
 
     public open func getAttribute(name: String): ?Any {
-        return attributes.get(name)
+        if (let Some(attributes) <- attributes.load()) {
+            return attributes.get(name)
+        }
+        return None
     }
 
     public open func getAttribute(name: String, defaultValue: Any): Any {
-        if (let Some(attributeValue) <- attributes.get(name)) {
-            return attributeValue
+        if (let Some(attributes) <- attributes.load()) {
+            if (let Some(attributeValue) <- attributes.get(name)) {
+                return attributeValue
+            }
         }
-
         return defaultValue
     }
 
     public open func setAttribute(name: String, value: Any): Unit {
         checkStatus()
-        attributes.put(name, value)
+        if (let Some(map) <- attributes.load()) {
+            map.put(name, value)
+        } else {
+            let map = ConcurrentHashMap<String, Any>()
+            if (attributes.compareAndSwap(None, map)) {
+                map.put(name, value)
+            } else {
+                if (let Some(map) <- attributes.load()) {
+                    map.put(name, value)
+                }
+            }
+        }
     }
 
     /**
