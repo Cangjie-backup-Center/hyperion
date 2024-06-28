@@ -39,6 +39,8 @@ public interface Session <: Resource {
 
     prop filterChain: IoFilterChain
 
+    func getBufferAllocator(): ByteBufferAllocator
+
     func getAttribute(name: String): ?Any
 
     func getAttribute(name: String, defaultValue: Any): Any
@@ -135,6 +137,10 @@ public open class DefaultSession <: Session {
         get() {
             return filterChainVal
         }
+    }
+
+    public func getBufferAllocator(): ByteBufferAllocator {
+        return filterChainVal.getBufferAllocator()
     }
 
     public open func getAttribute(name: String): ?Any {

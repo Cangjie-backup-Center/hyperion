@@ -34,6 +34,8 @@ from std import time.{Duration, DurationExtension}
 import hyperion.logadapter.Logger
 import hyperion.logadapter.LoggerFactory
 import hyperion.logadapter.LogLevel
+import hyperion.buffer.ArrayByteBufferAllocator
+import hyperion.buffer.PooledArrayByteBufferAllocator
 import hyperion.threadpool.ThreadPool
 import hyperion.threadpool.Runnable
 import hyperion.transport.AbstractEndPoint
@@ -138,6 +140,16 @@ public open class TcpEndpoint <: AbstractEndPoint & Runnable {
      */
     private func initEndPoint() {
         try {
+            let allocateSize = endpointConfig.bufferAllocateSize
+            var bufferAllocator = ArrayByteBufferAllocator(allocateSize, false)
+            if (endpointConfig.usePooledBufferAllocator) {
+                bufferAllocator = PooledArrayByteBufferAllocator(
+                    allocateSize,
+                    endpointConfig.maxPooledBuffers
+                )
+            }
+            this.ioFilterChain.setBufferAllocator(bufferAllocator)
+
             if (let Some(timeout) <- endpointConfig.acceptTimeout) {
                 acceptTimeout = timeout
             } else {
@@ -180,7 +192,8 @@ public open class TcpEndpoint <: AbstractEndPoint & Runnable {
 
                 let session = DefaultIoSession(tcpConnection, filterChain)
 
-                let handler = SimpleInboudOutboundEventLoopHandler(threadPool, session)
+                let handler = SimpleInboudOutboundEventLoopHandler(threadPool, filterChain.getBufferAllocator(), session
+                )
                 handler.setSliceExceedBuffer(endpointConfig.sliceExceedBuffer)
                 handler.setMaxMessageSizeInBytes(endpointConfig.maxMessageSizeInBytes)
                 threadPool.addTask(handler)

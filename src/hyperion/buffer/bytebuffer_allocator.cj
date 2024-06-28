@@ -240,7 +240,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
             if (let Some(arryByteBuffer) <- buffer as ArrayByteBuffer) {
                 if (let Some(allocator) <- buffer.getAllocator()) {
                     if (allocator == this) {
-                        buffer.clear()
+                        arryByteBuffer.free()
                         returnBuffer(arryByteBuffer)
                     }
                 }

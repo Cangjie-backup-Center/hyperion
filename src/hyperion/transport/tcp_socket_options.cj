@@ -173,4 +173,53 @@ public open class TcpSocketOptions {
             }
         }
     }
+
+    /**
+     * 默认分配的ByteBuffer的容量
+     *
+     */
+    private var bufferAllocateSizeVal: Int64 = 8192
+
+    public mut prop bufferAllocateSize: Int64 {
+        get() {
+            bufferAllocateSizeVal
+        }
+        set(v) {
+            if (v > 0 && v < maxMessageSizeInBytesVal) {
+                this.bufferAllocateSizeVal = v
+            }
+        }
+    }
+
+    /**
+     * 是否将ByteBuffer缓存到池中
+     *
+     */
+    private var usePooledBufferAllocatorVal: Bool = false
+
+    public mut prop usePooledBufferAllocator: Bool {
+        get() {
+            usePooledBufferAllocatorVal
+        }
+        set(v) {
+            this.usePooledBufferAllocatorVal = v
+        }
+    }
+
+    /**
+     * 最大缓存的ByteBuffer的数量
+     *
+     */
+    private var maxPooledBuffersVal: Int64 = 1024
+
+    public mut prop maxPooledBuffers: Int64 {
+        get() {
+            maxPooledBuffersVal
+        }
+        set(v) {
+            if (v > 0) {
+                this.maxPooledBuffersVal = v
+            }
+        }
+    }
 }

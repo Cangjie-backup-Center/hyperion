@@ -235,7 +235,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
     }
 
     public func remainingCapacity(): Int64 {
-        return bufferVal.size - ix(positionVal)
+        return this.capacityVal - ix(positionVal)
     }
 
     /**
@@ -261,6 +261,14 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         return this
     }
 
+    public open func free(): Unit {
+        this.skipBytes = 0
+        this.positionVal = 0
+        // 容量和limit调整为数组的长度
+        this.capacityVal = bufferVal.size
+        this.limitVal = bufferVal.size
+    }
+
     public func slice(): ByteBuffer {
         let pos = positionVal
         let lim = limitVal
@@ -270,6 +278,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         }
 
         if (let Some(refCounted) <- refCounted) {
+            refCounted.retainRef()
             return ArrayByteBuffer(
                 refCounted,
                 bufferVal,
@@ -308,6 +317,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         }
 
         if (let Some(refCounted) <- refCounted) {
+            refCounted.retainRef()
             return ArrayByteBuffer(
                 refCounted,
                 bufferVal,
@@ -373,8 +383,10 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
     public open func release(): Unit {
         if (let Some(refCounted) <- refCounted) {
             if (refCounted.releaseRef()) {
-                if (let Some(allocator) <- getAllocator()) {
-                    allocator.free(refCounted.getDelegateBuffer())
+                if (let Some(delegateBuffer) <- refCounted.getDelegateBuffer()) {
+                    if (let Some(allocator) <- delegateBuffer.getAllocator()) {
+                        allocator.free(delegateBuffer)
+                    }
                 }
             }
         }
@@ -750,7 +762,9 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
     public func put(src: Array<Byte>, startPos: Int64, length: Int64): Unit {
         checkBounds(src, startPos, length)
         if (length > remaining()) {
-            throw IndexOutOfBoundsException("The required data size: ${length} is exceed remaining: ${remaining()}")
+            throw IndexOutOfBoundsException(
+                "The required data size: ${length} is exceed remaining ${remaining()}, position: ${positionVal}, limit: ${limitVal}, capacity: ${capacityVal}"
+            )
         }
 
         src.copyTo(bufferVal, startPos, ix(positionVal), length)
@@ -764,7 +778,9 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
     public func put(index: Int64, src: Array<Byte>, startPos: Int64, length: Int64): Unit {
         checkBounds(src, startPos, length)
         if (index + length > limitVal) {
-            throw IndexOutOfBoundsException("The sum of index ${index} and ${length} is exceeding limit: ${limitVal}")
+            throw IndexOutOfBoundsException(
+                "The sum of index ${index} and ${length} is exceeding limit ${limitVal}, remaining: ${remaining()}, position: ${positionVal}, limit: ${limitVal}, capacity: ${capacityVal}"
+            )
         }
 
         src.copyTo(bufferVal, startPos, ix(index), length)

@@ -175,6 +175,8 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
     private let connectionConfig: ClientEndpointConfig
     private let connectionPool: ObjectPool<Connection>
     private let socketConnFactory: ClientSocketConnectionFactory
+    private let initialized = AtomicBool(false)
+    private let started = AtomicBool(false)
 
     public init(connectionConfig: ClientEndpointConfig, threadPool: ThreadPool) {
         super(threadPool)
@@ -184,8 +186,10 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
         this.socketConnFactory.setConnectionPool(connectionPool)
     }
 
-    private static func getObjectPool(connectionConfig: ClientEndpointConfig,
-        socketConnFactory: PooledObjectFactory<Connection>): ObjectPool<Connection> {
+    private static func getObjectPool(
+        connectionConfig: ClientEndpointConfig,
+        socketConnFactory: PooledObjectFactory<Connection>
+    ): ObjectPool<Connection> {
         if (connectionConfig.useNonExclusiveObjectPool) {
             return NonExclusiveObjectPool<Connection>(connectionConfig.getPoolConfig(), socketConnFactory)
         } else {
@@ -200,6 +204,10 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
     public func createSession(): Session {
         if (isStoped()) {
             throw TransportException("Endpoint stoped")
+        }
+
+        if (!started.load()) {
+            throw TransportException("The endpoint did not start yet, please call ClientTcpEndpoint::start first")
         }
 
         try {
@@ -224,6 +232,27 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
     }
 
     public func start() {
+        initEndPoint()
+        started.compareAndSwap(false, true)
+        return
+    }
+
+    /**
+     * @throws IOException
+     */
+    private func initEndPoint() {
+        if (initialized.compareAndSwap(false, true)) {
+            let allocateSize = connectionConfig.bufferAllocateSize
+            var bufferAllocator = ArrayByteBufferAllocator(allocateSize, false)
+            if (connectionConfig.usePooledBufferAllocator) {
+                bufferAllocator = PooledArrayByteBufferAllocator(
+                    allocateSize,
+                    connectionConfig.maxPooledBuffers
+                )
+            }
+
+            this.filterChain.setBufferAllocator(bufferAllocator)
+        }
     }
 
     public func getRemoteAddress(): String {

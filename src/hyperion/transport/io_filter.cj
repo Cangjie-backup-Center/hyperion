@@ -259,12 +259,22 @@ public class IoFilterChain <: MessageCompletedHandler {
 
     private var delegate: ?MessageCompletedHandler = None
 
+    private var bufferAllocator: ByteBufferAllocator = ArrayByteBufferAllocator(8192, false)
+
     public func addFilter(filter: IoFilter) {
         filters.append(filter)
     }
 
     public func clearFilters() {
         filters.clear()
+    }
+
+    public func setBufferAllocator(bufferAllocator: ByteBufferAllocator): Unit {
+        this.bufferAllocator = bufferAllocator
+    }
+
+    public func getBufferAllocator(): ByteBufferAllocator {
+        return this.bufferAllocator
     }
 
     public func setMessageCompletedHandler(messageCompletedListener: MessageCompletedHandler) {

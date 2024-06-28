@@ -255,9 +255,14 @@ public interface Buffer <: ByteOperation {
     func retain(): Buffer
 
     /**
-     * 用于池化的ByteBuffer, 释放引用
+     * 用于池化的ByteBuffer, 释放对ByteBuffer的引用
      */
     func release(): Unit
+
+    /**
+     * 用于池化的ByteBuffer, 清理ByteBuffer的信息，归还到缓存池之前调用
+     */
+    func free(): Unit
 }
 
 /**

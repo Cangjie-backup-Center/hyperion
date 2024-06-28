@@ -48,7 +48,7 @@ public abstract class EventLoopHandler <: Runnable {
 
     private var attachmentVal: ?ByteBuffer = None
 
-    private let allocator: ArrayByteBufferAllocator = ArrayByteBufferAllocator(8192, false)
+    private let allocator: ByteBufferAllocator
 
     private var sliceExceedBuffer = true
 
@@ -57,8 +57,9 @@ public abstract class EventLoopHandler <: Runnable {
      */
     private var maxMessageSizeInBytes: Int64 = 64 * 1024 * 1024
 
-    public init(threadPool: ThreadPool, session: IoSession) {
+    public init(threadPool: ThreadPool, allocator: ByteBufferAllocator, session: IoSession) {
         this.threadPoolVal = threadPool
+        this.allocator = allocator
         this.sessionVal = session
     }
 
@@ -212,6 +213,8 @@ public abstract class EventLoopHandler <: Runnable {
             }
         } catch (ex: Exception) {
             logger.log(LogLevel.ERROR, "Failure to process inbound message on ${connection}", ex)
+        } finally {
+            byteBuffer.release()
         }
     }
 
@@ -318,6 +321,9 @@ public abstract class EventLoopHandler <: Runnable {
             if (logger.isTraceEnabled()) {
                 logger.trace("Expand ${byteBuffer} to ${expandBuffer}")
             }
+
+            // 释放扩容之前的ByteBuffer
+            byteBuffer.release()
             return expandBuffer
         }
     }
@@ -341,10 +347,12 @@ public abstract class EventLoopHandler <: Runnable {
             let expandBuffer = allocator.allocate(messageSize)
             expandBuffer.put(byteBuffer.flip().toArray())
             if (logger.isTraceEnabled()) {
-                logger.trace("Expand ${byteBuffer} to ${expandBuffer}")
+                logger.trace("ExpandAndLimitBuffer ${byteBuffer} to ${expandBuffer}, messageSize: ${messageSize}")
             }
 
             expandBuffer.limit(messageSize)
+            // 释放扩容之前的ByteBuffer
+            byteBuffer.release()
             return expandBuffer
         }
     }
@@ -358,8 +366,8 @@ public abstract class EventLoopHandler <: Runnable {
  * 只处理入栈消息
  */
 public class SimpleInboudEventLoopHandler <: EventLoopHandler {
-    public init(threadPool: ThreadPool, session: IoSession) {
-        super(threadPool, session)
+    public init(threadPool: ThreadPool, allocator: ByteBufferAllocator, session: IoSession) {
+        super(threadPool, allocator, session)
     }
 
     public func onConnectionReadException(ex: Exception): Unit {
@@ -375,8 +383,8 @@ public class SimpleInboudEventLoopHandler <: EventLoopHandler {
  * 处理入栈消息，并将处理结果出栈
  */
 public open class SimpleInboudOutboundEventLoopHandler <: EventLoopHandler {
-    public init(threadPool: ThreadPool, session: IoSession) {
-        super(threadPool, session)
+    public init(threadPool: ThreadPool, allocator: ByteBufferAllocator, session: IoSession) {
+        super(threadPool, allocator, session)
     }
 
     public func onConnectionReadException(ex: Exception): Unit {

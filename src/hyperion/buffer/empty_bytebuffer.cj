@@ -45,6 +45,9 @@ public class EmptyByteBuffer <: ByteBuffer {
         return this
     }
 
+    public func free(): Unit {
+    }
+
     public func slice(): ByteBuffer {
         throw IndexOutOfBoundsException("Operation not supported by EmptyByteBuffer")
     }

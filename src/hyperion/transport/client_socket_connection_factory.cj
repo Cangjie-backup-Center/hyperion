@@ -85,7 +85,7 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
             conn.config(socketOptions)
 
             let session = DefaultIoSession(conn, ioFilterChain)
-            let handler = SimpleInboudEventLoopHandler(threadPool, session)
+            let handler = SimpleInboudEventLoopHandler(threadPool, ioFilterChain.getBufferAllocator(), session)
             handler.setSliceExceedBuffer(socketOptions.sliceExceedBuffer)
             handler.setMaxMessageSizeInBytes(socketOptions.maxMessageSizeInBytes)
             threadPool.addTask(handler)
