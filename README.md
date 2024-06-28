@@ -143,12 +143,13 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 ```
 
 ### 3.2 TCP框架客户端和服务端支持的配置
-客户端和服务端都支持的配置：<br>
+#### 1. 客户端和服务端都支持的配置
+
+###### Socket配置
 
 | TcpSocketOptions类的属性                              | 作用                      |
 |-------------------------------------------------------|---------------------------|
 | prop port: UInt16                                     | 设置TCP服务端的监听端口   |
-| prop receiveBufferSize: ?Int64                        | 接收缓冲区大小            |
 | prop receiveBufferSize: ?Int64                        | 接收缓冲区大小            |
 | prop sendBufferSizeVal: ?Int64                        | 发送缓冲区大小            |
 | prop noDelay: ?Bool                                   | TCP_NODELAY选项           |
@@ -157,7 +158,22 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 | prop writeTimeout: ?Duration                          | Socket写超时时间          |
 | prop idleTimeout: Duration                            | 连接空闲超时时间          |
 
-服务端特有的配置：<br>
+
+###### Hyperion TCP框架配置
+
+| TcpSocketOptions类的属性                           | 作用                                      | 默认值         |
+|----------------------------------------------------|-------------------------------------------|----------------|
+| prop asyncWrite: Bool                              | 是否开启每个连接一个写线程                | true           |
+| prop sliceExceedBuffer: Bool                       | 是否通过切片方式减少数组拷贝              | true           |
+| prop maxMessageSizeInBytes: Int64                  | 支持处理的消息的最大长度                  | 64M            |
+| prop bufferAllocateSize: Int64                     | 分配的ByteBuffer大小                      | 8192           |
+| * prop usePooledBufferAllocator: Bool              | 是否将ByteBuffer池化重用                  | false          |
+| * prop maxPooledBuffers: Int64                     | 缓存的ByteBuffer的最大数量                | 2048           |
+
+ 标*的为实验性质配置，目前不建议在生产环境中修改这些配置的默认值
+
+
+#### 2. 服务端特有的配置
 
 | EndpointConfig类的属性                                | 作用                      |
 |-------------------------------------------------------|---------------------------|
@@ -169,7 +185,7 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 | prop acceptTimeout: ?Duration                         | Accept超时时间            |
 
 
-客户端特有的配置：<br>
+#### 3. 客户端特有的配置
 
 | ClientEndpointConfig类的属性                          | 作用                      |
 |-------------------------------------------------------|---------------------------|
@@ -177,7 +193,6 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 | prop minConnections: Int64                            | 连接池的最小连接数        |
 | prop maxConnections: Int64                            | 连接池的最大连接数        |
 | prop waitConnectionTimeout: Duration                  | 等待连接超时时间          |
-
 
 ### 3.3 实现一个回写消息的服务端
 #### 3.3.1 需求
@@ -243,8 +258,8 @@ public class EchoHanlder <: SingularMessageIoFilter {
     }
 }
 ```
-编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，我可以直接选用ByteAndStringCodec<br>
-编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，我可以直接选用LengthBasedFrameCodec<br>
+编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，可以直接选用ByteAndStringCodec<br>
+编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，可以直接选用LengthBasedFrameCodec<br>
 
 #### 3.3.4 编写TCP服务端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
@@ -381,8 +396,8 @@ public class ClientHandler <: SingularMessageIoFilter {
     }
 }
 ```
-编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，我可以直接选用ByteAndStringCodec<br>
-编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，我可以直接选用LengthBasedFrameCodec<br>
+编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，可以直接选用ByteAndStringCodec<br>
+编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，可以直接选用LengthBasedFrameCodec<br>
 
 #### 3.4.4 编写TCP客户端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
