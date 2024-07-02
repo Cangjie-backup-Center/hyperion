@@ -30,7 +30,7 @@ import hyperion.logadapter.LoggerFactory
 import hyperion.logadapter.LogLevel
 
 @Test
-public open class ByteBufferTest {
+public class ByteBufferTest {
     protected static let logger = LoggerFactory.getLogger("transport")
 
     static func allocateByteBuffer(): ByteBuffer {
