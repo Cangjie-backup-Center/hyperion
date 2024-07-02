@@ -13,8 +13,8 @@
 4. hyperion.threadpool：线程池实现
 5. hyperion.transport：支持自定义编解码器的TCP通信框架
 
-Redis仓颉语言客户端SDK：[redis-sdk](https://gitee.com/HW-PLLAB/redis-sdk/)项目使用了该TCP框架，并实现了RESP2、RESP3协议的编解码。<br>
-ActiveMQ仓颉语言客户端SDK：[acitvemq4cj](https://gitee.com/HW-PLLAB/acivemq4cj-client/)项目使用了该TCP框架。<br>
+Redis仓颉语言客户端SDK：[redis-sdk](https://gitcode.com/Cangjie-TPC/redis-sdk/)项目使用了该TCP框架，并实现了RESP2、RESP3协议的编解码。<br>
+ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 
 ## 1. 编译和测试
 工程目录结构<br>
