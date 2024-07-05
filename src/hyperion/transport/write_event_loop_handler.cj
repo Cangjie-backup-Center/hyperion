@@ -140,8 +140,10 @@ public class WriteEventLoopHandler {
             stoped = true
         }
 
-        if (let Some(head) <- writeQueue.head()) {
-            ensureWriteThread()
+        if (!connection.isClosed()) {
+            if (let Some(head) <- writeQueue.head()) {
+                ensureWriteThread()
+            }
         }
 
         return stoped
