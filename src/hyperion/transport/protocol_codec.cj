@@ -56,26 +56,6 @@ public interface ProtocolDecoder <: ToString {
 }
 
 /**
- * 编解码结果记录
- *
- */
-public open class ProtocolCodecResult<T> {
-    protected let messages = LinkedList<T>()
-
-    public func offer(message: T): Unit {
-        messages.append(message)
-    }
-
-    public func getMessages(): LinkedList<T> {
-        return messages
-    }
-
-    public func takeMessages(): ?T {
-        return messages.popFirst()
-    }
-}
-
-/**
  * 编解码异常
  *
  */
@@ -121,18 +101,14 @@ public abstract class TypedProtocolEncoder<MARSHALLER, UNMARSHALLER> <: Protocol
         }
 
         if (let Some(message) <- toEncodeMessage(outMessage)) {
-            let codecResult = doEncode(session, message)
-
-            for (mesage in codecResult.getMessages()) {
-                context.offerMessage(mesage)
-            }
+            doEncode(context, session, message)
         } else {
             let exception = ProtocolCodecException("Could not convert to EncodeMessage by ${toString()}")
             context.exceptionCaught(exception)
         }
     }
 
-    public open func doEncode(session: Session, outMessage: MARSHALLER): ProtocolCodecResult<UNMARSHALLER>
+    public open func doEncode(context: IoFilterContext, session: Session, outMessage: MARSHALLER): Unit
 }
 
 /**
@@ -164,18 +140,14 @@ public abstract class TypedProtocolDecoder<UNMARSHALLER, MARSHALLER> <: Protocol
         }
 
         if (let Some(message) <- toDecodeMessage(outMessage)) {
-            let codecResult = doDecode(session, message)
-
-            for (mesage in codecResult.getMessages()) {
-                context.offerMessage(mesage)
-            }
+            doDecode(context, session, message)
         } else {
             let exception = ProtocolCodecException("Could not convert to decodeMessage by ${toString()}")
             context.exceptionCaught(exception)
         }
     }
 
-    public open func doDecode(session: Session, outMessage: UNMARSHALLER): ProtocolCodecResult<MARSHALLER>
+    public open func doDecode(context: IoFilterContext, session: Session, outMessage: UNMARSHALLER): Unit
 }
 
 /**

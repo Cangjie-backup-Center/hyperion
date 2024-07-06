@@ -62,7 +62,7 @@ public class LengthBasedFrameEncoder <: TypedProtocolEncoder<ByteBuffer, ByteBuf
         this.includesLengthFieldSize = includesLengthFieldSize
     }
 
-    public func doEncode(session: Session, inMessage: ByteBuffer): ProtocolCodecResult<ByteBuffer> {
+    public func doEncode(context: IoFilterContext, session: Session, inMessage: ByteBuffer): Unit {
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Encoding message: ${inMessage}")
         }
@@ -100,17 +100,15 @@ public class LengthBasedFrameEncoder <: TypedProtocolEncoder<ByteBuffer, ByteBuf
                 "Unsupported lengthFieldSize: ${lengthFieldSizeVal} (expected: 1, 2, or 4)");
         }
 
-        let result = ProtocolCodecResult<ByteBuffer>()
         // 先添加记录长度的ByteBuffer
         lengthFrameBuffer.flip()
-        result.offer(lengthFrameBuffer)
+        context.offerMessage(lengthFrameBuffer)
         // 原有的ByteBuffer
-        result.offer(inMessage)
+        context.offerMessage(inMessage)
 
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Encoding result: ${lengthFrameBuffer} and ${inMessage}")
         }
-        return result
     }
 
     public override func toString() {
@@ -183,7 +181,7 @@ public class LengthBasedFrameDecoder <: TypedProtocolDecoder<ByteBuffer, ByteBuf
         return frameLength
     }
 
-    public func doDecode(session: Session, inMessage: ByteBuffer): ProtocolCodecResult<ByteBuffer> {
+    public func doDecode(context: IoFilterContext, session: Session, inMessage: ByteBuffer) {
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Decoding message: ${inMessage}")
         }
@@ -197,13 +195,11 @@ public class LengthBasedFrameDecoder <: TypedProtocolDecoder<ByteBuffer, ByteBuf
         inMessage.limit(inMessage.position() + frameLength)
         inMessage.position(inMessage.position() + lengthFieldSizeVal)
 
-        let result = ProtocolCodecResult<ByteBuffer>()
-        result.offer(inMessage)
+        context.offerMessage(inMessage)
 
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Decoding result: ${inMessage}")
         }
-        return result
     }
 
     public override func toString() {

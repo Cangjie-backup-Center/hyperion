@@ -29,7 +29,7 @@ import hyperion.logadapter.LogLevel
  * 将String转换为ByteBuffer
  */
 public class StringToByteMessageEncoder <: TypedProtocolEncoder<String, ByteBuffer> {
-    public func doEncode(session: Session, outMessage: String): ProtocolCodecResult<ByteBuffer> {
+    public func doEncode(context: IoFilterContext, session: Session, outMessage: String): Unit {
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Encoding message: ${outMessage}")
         }
@@ -37,14 +37,11 @@ public class StringToByteMessageEncoder <: TypedProtocolEncoder<String, ByteBuff
         let data = outMessage.toArray()
         let byteBuffer = ByteBuffer.wrap(data)
 
-        let out = ProtocolCodecResult<ByteBuffer>()
-        out.offer(byteBuffer)
+        context.offerMessage(byteBuffer)
 
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Encoding result: ${byteBuffer}")
         }
-
-        return out
     }
 
     public override func toString() {
@@ -56,22 +53,20 @@ public class StringToByteMessageEncoder <: TypedProtocolEncoder<String, ByteBuff
  * 将ByteBuffer转换为String
  */
 public class ByteToStringMessageDecoder <: TypedProtocolDecoder<ByteBuffer, String> {
-    public func doDecode(session: Session, inMessage: ByteBuffer): ProtocolCodecResult<String> {
+    public func doDecode(context: IoFilterContext, session: Session, inMessage: ByteBuffer): Unit {
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Decoding message: ${inMessage}")
         }
 
         let buffer = inMessage.toArray()
 
-        let out = ProtocolCodecResult<String>()
         let result = String.fromUtf8(buffer)
 
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Decoding result: ${result}")
         }
 
-        out.offer(result)
-        return out
+        context.offerMessage(result)
     }
 
     public override func toString() {
