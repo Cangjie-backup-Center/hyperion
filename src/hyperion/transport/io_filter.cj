@@ -355,7 +355,7 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func outbound(context: IoFilterContext, session: Session, message: Any): ArrayList<ByteBuffer> {
+    public func outbound(context: IoFilterContext, session: Session, message: Any): ArrayList<Any> {
         // 倒序方式处理
         var size = filters.size
         var outMessages = ArrayList<Any>()
@@ -396,20 +396,6 @@ public class IoFilterChain <: MessageCompletedHandler {
             throw TransportException("Empty outbound messages")
         }
 
-        let results = ArrayList<ByteBuffer>()
-        for (writeMessage in writeMessages) {
-            if (let Some(buffer) <- writeMessage as ByteBuffer) {
-                // 最终消息仅支持ByteBuffer
-                results.append(buffer)
-            } else {
-                if (let Some(toString) <- writeMessage as ToString) {
-                    throw TransportException("Only ByteBuffer is accept as final outbound message, ${toString}")
-                } else {
-                    throw TransportException("Only ByteBuffer is accept as final outbound message")
-                }
-            }
-        }
-
-        return results
+        return writeMessages
     }
 }

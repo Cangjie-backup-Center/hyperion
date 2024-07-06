@@ -122,6 +122,8 @@ public open class DefaultSession <: Session {
 
     private let closed = AtomicBool(false)
 
+    private static let emptyArray = Array<Byte>()
+
     public init(connection: Connection, filterChain: IoFilterChain) {
         this.connectionVal = connection
         this.filterChainVal = filterChain
@@ -194,25 +196,58 @@ public open class DefaultSession <: Session {
         checkStatus()
         let bufferList = filterChainVal.outbound(context, this, message)
         try {
-            if (let Some(writePromise) <- context.getWritePromise()) {
-                if (bufferList.size == 1) {
-                    connectionVal.write(bufferList[0], writePromise)
-                } else if (bufferList.size > 1) {
-                    connectionVal.gatheringWrite(bufferList.toArray(), writePromise)
-                } else {
-                    throw TransportException("None message available for writting")
-                }
+            if (bufferList.size == 1) {
+                writeOnConn(bufferList[0], promise: context.getWritePromise())
             } else {
-                if (bufferList.size == 1) {
-                    connectionVal.write(bufferList[0])
-                } else if (bufferList.size > 1) {
-                    connectionVal.gatheringWrite(bufferList.toArray())
-                } else {
-                    throw TransportException("None message available for writting")
-                }
+                gatheringWriteOnConn(bufferList, promise: context.getWritePromise())
             }
         } catch (socketEx: SocketException) {
             throw TransportException("Failure to write messages out", socketEx)
+        }
+    }
+
+    /**
+     * 写出单个ByteBuffer
+     */
+    private func writeOnConn(message: Any, promise!: ?WritePromise = None) {
+        if (let Some(buffer) <- message as ByteBuffer) {
+            if (let Some(writePromise) <- promise) {
+                connectionVal.write(buffer.toArray(), writePromise)
+            } else {
+                connectionVal.write(buffer.toArray())
+            }
+        } else {
+            if (let Some(toString) <- message as ToString) {
+                throw TransportException("Only ByteBuffer is accept as final outbound message, ${toString}")
+            } else {
+                throw TransportException("Only ByteBuffer is accept as final outbound message")
+            }
+        }
+    }
+
+    /**
+     * 写出多个ByteBuffer
+     */
+    private func gatheringWriteOnConn(messages: ArrayList<Any>, promise!: ?WritePromise = None) {
+        let results = Array<Array<Byte>>(messages.size, item: emptyArray)
+        var index = 0
+        for (message in messages) {
+            if (let Some(buffer) <- message as ByteBuffer) {
+                results[index] = buffer.toArray()
+                index++
+            } else {
+                if (let Some(toString) <- message as ToString) {
+                    throw TransportException("Only ByteBuffer is accept as final outbound message, ${toString}")
+                } else {
+                    throw TransportException("Only ByteBuffer is accept as final outbound message")
+                }
+            }
+        }
+
+        if (let Some(writePromise) <- promise) {
+            connectionVal.gatheringWrite(results, writePromise)
+        } else {
+            connectionVal.gatheringWrite(results)
         }
     }
 
