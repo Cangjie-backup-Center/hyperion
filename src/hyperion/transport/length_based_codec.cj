@@ -67,7 +67,11 @@ public class LengthBasedFrameEncoder <: TypedProtocolEncoder<ByteBuffer, ByteBuf
             logger.log(LogLevel.TRACE, "Encoding message: ${inMessage}")
         }
 
-        let size = inMessage.limit()
+        var size = inMessage.limit()
+        if (includesLengthFieldSize) {
+            size += lengthFieldSizeVal
+        }
+
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Write FrameLength: ${size}")
         }
