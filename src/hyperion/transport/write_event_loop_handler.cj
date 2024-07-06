@@ -52,6 +52,8 @@ public class WriteEventLoopHandler {
 
     private let writeQueue: BlockingQueue<WriteEvent> = BlockingQueue<WriteEvent>(8192)
 
+    private let writeBuffer = ByteBuffer.allocate(8192, expandSupport: false)
+
     private var writeThreadIdleTimeout: Duration = Duration.second * 60
 
     public init(connection: SocketConnection) {
@@ -93,33 +95,90 @@ public class WriteEventLoopHandler {
      */
     public func writeEventLoop() {
         try {
-            while (let Some(writeEvent) <- pollWriteEvent()) {
-                if (let Some(promise) <- writeEvent.promise) {
-                    if (let Some(single) <- writeEvent.single) {
-                        connection.realWrite(single, promise)
-                    } else if (let Some(complex) <- writeEvent.complex) {
-                        connection.realWrite(complex, promise)
+            while (true) {
+                while (let Some(writeEvent) <- writeQueue.tryDequeue()) {
+                    if (let Some(promise) <- writeEvent.promise) {
+                        promise.beforeWrite()
                     }
-                } else {
+
                     if (let Some(single) <- writeEvent.single) {
-                        connection.realWrite(single)
+                        writeMessage(single)
                     } else if (let Some(complex) <- writeEvent.complex) {
-                        connection.realWrite(complex)
+                        for (single in complex) {
+                            writeMessage(single)
+                        }
                     }
                 }
 
-                connection.flush()
+                flushWriteBuffer()
+
+                if (let Some(writeEvent) <- pollWriteEvent()) {
+                    if (let Some(promise) <- writeEvent.promise) {
+                        promise.beforeWrite()
+                    }
+
+                    if (let Some(single) <- writeEvent.single) {
+                        writeMessage(single)
+                    } else if (let Some(complex) <- writeEvent.complex) {
+                        for (single in complex) {
+                            writeMessage(single)
+                        }
+                    }
+                }
             }
         } catch (ex: Exception) {
             logger.log(LogLevel.ERROR, "Failure to process message on connection ${connection}", ex)
         }
     }
 
-    private func pollWriteEvent(): ?WriteEvent {
-        if (let Some(writeEvent) <- writeQueue.tryDequeue()) {
-            return writeEvent
+    /**
+     * 写到WriteBuffer，如果WriteBuffer已满，则刷出
+     */
+    private func writeMessage(message: Array<Byte>) {
+        if (message.size > writeBuffer.capacity()) {
+            if (writeBuffer.position() > 0) {
+                // 先写出WriteBuffer中的内容
+                connection.realWrite(writeBuffer.flip().toArray())
+                writeBuffer.clear()
+            }
+
+            connection.realWrite(message)
+            connection.flush()
+            return
         }
 
+        if (!writeBuffer.hasRemaining()) {
+            // WriteBuffer已经满了，刷出WirteBuffer的内容
+            connection.realWrite(writeBuffer.flip().toArray())
+            writeBuffer.clear()
+            connection.flush()
+        }
+
+        if (writeBuffer.remaining() >= message.size) {
+            writeBuffer.put(message)
+        } else {
+            let remaining = writeBuffer.remaining()
+            writeBuffer.put(message, 0, remaining)
+            connection.realWrite(writeBuffer.flip().toArray())
+            writeBuffer.clear()
+            connection.flush()
+            // 将剩下部分放入WriteBuffer
+            writeBuffer.put(message, remaining, message.size - remaining)
+        }
+    }
+
+    /**
+     * 刷出WriteBuffer
+     */
+    private func flushWriteBuffer() {
+        if (writeBuffer.position() > 0) {
+            // 先写出WriteBuffer中的内容
+            connection.realWrite(writeBuffer.flip().toArray())
+            writeBuffer.clear()
+        }
+    }
+
+    private func pollWriteEvent(): ?WriteEvent {
         let endTime = DateTime.now().toUnixTimeStamp().toMilliseconds() + writeThreadIdleTimeout.toMilliseconds()
         var remainingTime = writeThreadIdleTimeout.toMilliseconds()
         while (remainingTime > 0) {
