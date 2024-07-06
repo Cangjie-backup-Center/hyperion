@@ -143,9 +143,8 @@ public open class SocketConnection <: Connection {
         } else {
             return readCompletionHandler.load().getOrThrow(
                 {
-                     => return TransportException("Failure to obtain ReadCompletionHandler")
-                }
-            )
+                => return TransportException("Failure to obtain ReadCompletionHandler")
+            })
         }
     }
 
@@ -364,14 +363,49 @@ public open class SocketConnection <: Connection {
         }
     }
 
+    public func gatheringWrite(gatheredBuffers: Array<Array<Byte>>): Unit {
+        if (asyncWrite) {
+            let writeItem = WriteEvent(gatheredBuffers, promise: None)
+            doAsyncWrite(writeItem)
+        } else {
+            doSyncWrite(gatheredBuffers)
+        }
+    }
+
+    public func gatheringWrite(gatheredBuffers: Array<Array<Byte>>, promise: WritePromise): Unit {
+        if (asyncWrite) {
+            let writeItem = WriteEvent(gatheredBuffers, promise: promise)
+            doAsyncWrite(writeItem)
+        } else {
+            doSyncWrite(gatheredBuffers, promise)
+        }
+    }
+
     public func write(buffer: ByteBuffer, promise: WritePromise): Unit {
         write(buffer.toArray(), promise)
     }
 
-    public func write(buffers: Array<ByteBuffer>, promise: WritePromise): Unit {
-        let complex = Array<Array<Byte>>(buffers.size, item: Array<Byte>())
-        for (i in 0..buffers.size) {
-            complex[i] = buffers[i].toArray()
+    public func write(buffer: ByteBuffer): Unit {
+        write(buffer.toArray())
+    }
+
+    public func gatheringWrite(gatheredBuffers: Array<ByteBuffer>): Unit {
+        let complex = Array<Array<Byte>>(gatheredBuffers.size, item: Array<Byte>())
+        for (i in 0..gatheredBuffers.size) {
+            complex[i] = gatheredBuffers[i].toArray()
+        }
+        if (asyncWrite) {
+            let writeItem = WriteEvent(complex, promise: None)
+            doAsyncWrite(writeItem)
+        } else {
+            doSyncWrite(complex)
+        }
+    }
+
+    public func gatheringWrite(gatheredBuffers: Array<ByteBuffer>, promise: WritePromise): Unit {
+        let complex = Array<Array<Byte>>(gatheredBuffers.size, item: Array<Byte>())
+        for (i in 0..gatheredBuffers.size) {
+            complex[i] = gatheredBuffers[i].toArray()
         }
 
         if (asyncWrite) {
@@ -379,23 +413,6 @@ public open class SocketConnection <: Connection {
             doAsyncWrite(writeItem)
         } else {
             doSyncWrite(complex, promise)
-        }
-    }
-
-    public func write(buffer: ByteBuffer): Unit {
-        write(buffer.toArray())
-    }
-
-    public func write(buffers: Array<ByteBuffer>): Unit {
-        let complex = Array<Array<Byte>>(buffers.size, item: Array<Byte>())
-        for (i in 0..buffers.size) {
-            complex[i] = buffers[i].toArray()
-        }
-        if (asyncWrite) {
-            let writeItem = WriteEvent(complex, promise: None)
-            doAsyncWrite(writeItem)
-        } else {
-            doSyncWrite(complex)
         }
     }
 

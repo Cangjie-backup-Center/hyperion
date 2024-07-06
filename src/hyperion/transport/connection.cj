@@ -41,6 +41,10 @@ public interface Connection <: Resource & Expirable & Equatable<Connection> & Ha
 
     func write(buffer: Array<Byte>, startPos: Int64, length: Int64, promise: WritePromise): Unit
 
+    func gatheringWrite(gatheredBuffers: Array<Array<Byte>>): Unit
+
+    func gatheringWrite(gatheredBuffers: Array<Array<Byte>>, promise: WritePromise): Unit
+
     func read(buffer: Array<Byte>): Int64
 
     func read(buffer: Array<Byte>, startPos: Int64, length: Int64): Int64
@@ -51,11 +55,11 @@ public interface Connection <: Resource & Expirable & Equatable<Connection> & Ha
 
     func write(buffer: ByteBuffer): Unit
 
-    func write(buffers: Array<ByteBuffer>): Unit
-
     func write(buffer: ByteBuffer, promise: WritePromise): Unit
 
-    func write(buffers: Array<ByteBuffer>, promise: WritePromise): Unit
+    func gatheringWrite(gatheredBuffers: Array<ByteBuffer>): Unit
+
+    func gatheringWrite(gatheredBuffers: Array<ByteBuffer>, promise: WritePromise): Unit
 
     func read(buffer: ByteBuffer): Int64
 

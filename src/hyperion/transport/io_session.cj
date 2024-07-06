@@ -198,7 +198,7 @@ public open class DefaultSession <: Session {
                 if (bufferList.size == 1) {
                     connectionVal.write(bufferList[0], writePromise)
                 } else if (bufferList.size > 1) {
-                    connectionVal.write(bufferList.toArray(), writePromise)
+                    connectionVal.gatheringWrite(bufferList.toArray(), writePromise)
                 } else {
                     throw TransportException("None message available for writting")
                 }
@@ -206,7 +206,7 @@ public open class DefaultSession <: Session {
                 if (bufferList.size == 1) {
                     connectionVal.write(bufferList[0])
                 } else if (bufferList.size > 1) {
-                    connectionVal.write(bufferList.toArray())
+                    connectionVal.gatheringWrite(bufferList.toArray())
                 } else {
                     throw TransportException("None message available for writting")
                 }
