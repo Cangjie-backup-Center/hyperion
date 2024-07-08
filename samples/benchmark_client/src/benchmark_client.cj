@@ -59,7 +59,6 @@ let DEFAULT_THRED_COUNT = 100
 let DEFAULT_TOTAL_REQUEST_COUNT = 10000000
 let DEFAULT_MAX_CONNECTION = 1
 let message = "Hello, world!"
-
 let HOST_ARG = "--host"
 let PORT_ARG = "--port"
 let THREAD_COUNT_ARG = "--threadCount"
@@ -120,10 +119,10 @@ main() {
 
     // 是否开启每个连接一个写线程
     config.asyncWrite = true
-    // 是否通过切片方式减少数组拷贝
-    config.sliceExceedBuffer = true
-    // 是否将ByteBuffer池化重用
-    config.usePooledBufferAllocator = true
+    // 是否开启每个连接一个专有的读线程
+    config.stickyRead = true
+    // 是否在读线程上执行编解码任务
+    config.execOnReadThread = true
 
     config.minConnections = maxConnections
     config.maxConnections = maxConnections
@@ -175,7 +174,7 @@ main() {
     // 启动压测线程
     for (i in 1..=threadCount) {
         spawn {
-             =>
+            =>
             let task = PerformanceTask(sessions, finalTotalRequestCount, loopCount, message, barrier)
             task.run()
         }

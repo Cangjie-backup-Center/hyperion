@@ -48,7 +48,6 @@ from hyperion import hyperion.threadpool.ThreadPool
 
 let DEFAULT_HOST = "0.0.0.0"
 let DEFAULT_PORT: UInt16 = 8090
-
 let HOST_ARG = "--host"
 let PORT_ARG = "--port"
 let LONG_ARG_LIST: Array<String> = Array<String>(["host=", "port="])
@@ -86,8 +85,10 @@ main() {
     config.reusePort = true
     // 是否开启每个连接一个写线程
     config.asyncWrite = true
-    // 通过slice方式减少数组拷贝
-    config.sliceExceedBuffer = true
+    // 是否开启每个连接一个专有的读线程
+    config.stickyRead = true
+    // 是否在读线程上执行编解码任务
+    config.execOnReadThread = true
 
     // 服务端使用的线程池
     let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)
