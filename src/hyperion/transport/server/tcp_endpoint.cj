@@ -43,6 +43,7 @@ import hyperion.transport.ConnectionInitializer
 import hyperion.transport.DefaultIoSession
 import hyperion.transport.IoFilterChain
 import hyperion.transport.SimpleInboudOutboundEventLoopHandler
+import hyperion.transport.StickyReadInboudOutboundHandler
 import hyperion.transport.SocketConnection
 import hyperion.transport.TcpSocketOptions
 
@@ -191,12 +192,21 @@ public open class TcpEndpoint <: AbstractEndPoint & Runnable {
                 tcpConnection.config(endpointConfig)
 
                 let session = DefaultIoSession(tcpConnection, filterChain)
-
-                let handler = SimpleInboudOutboundEventLoopHandler(threadPool, filterChain.getBufferAllocator(), session
-                )
-                handler.setSliceExceedBuffer(endpointConfig.sliceExceedBuffer)
-                handler.setMaxMessageSizeInBytes(endpointConfig.maxMessageSizeInBytes)
-                threadPool.addTask(handler)
+                if (endpointConfig.stickyRead) {
+                    let handler = StickyReadInboudOutboundHandler(threadPool, filterChain.getBufferAllocator(), session)
+                    handler.setMaxMessageSizeInBytes(endpointConfig.maxMessageSizeInBytes)
+                    handler.setExecOnReadThread(endpointConfig.execOnReadThread)
+                    spawn {
+                        Thread.currentThread.name = "ReadLoop-${tcpConnection.simpleName()}"
+                        handler.run()
+                    }
+                } else {
+                    let handler = SimpleInboudOutboundEventLoopHandler(threadPool, filterChain.getBufferAllocator(),
+                        session)
+                    handler.setSliceExceedBuffer(endpointConfig.sliceExceedBuffer)
+                    handler.setMaxMessageSizeInBytes(endpointConfig.maxMessageSizeInBytes)
+                    threadPool.addTask(handler)
+                }
 
                 if (let Some(initializer) <- connInitializer) {
                     initializer.initialize(session)

@@ -110,7 +110,6 @@ public abstract class EventLoopHandler <: Runnable {
         let status = MessageCompletedStatus()
         var readCount = 0
         var soTimeoutTimes = 0
-        var startReadingTime = DateTime.now()
         var readCompletion: ?ReadCompletion = None
         while (readCount != -1) {
             try {

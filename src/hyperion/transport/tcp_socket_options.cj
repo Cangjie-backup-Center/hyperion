@@ -174,6 +174,30 @@ public open class TcpSocketOptions {
         }
     }
 
+    // 为每个连接固定一个读数据的线程
+    private var stickyReadVal: Bool = true
+
+    public mut prop stickyRead: Bool {
+        get() {
+            stickyReadVal
+        }
+        set(v) {
+            this.stickyReadVal = v
+        }
+    }
+
+    // 在读线程上执行编解码和业务逻辑，stickyRead为true时使用
+    private var execOnReadThreadVal: Bool = true
+
+    public mut prop execOnReadThread: Bool {
+        get() {
+            execOnReadThreadVal
+        }
+        set(v) {
+            this.execOnReadThreadVal = v
+        }
+    }
+
     // 将要处理的消息报文从读缓存通过切片的方式分割出来，可以减少数组的拷贝
     private var sliceExceedBufferVal: Bool = true
 
