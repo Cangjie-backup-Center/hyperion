@@ -50,18 +50,17 @@ public class WriteEventLoopHandler {
 
     private let connection: SocketConnection
 
-    private let writeQueue: BlockingQueue<WriteEvent> = BlockingQueue<WriteEvent>(8192)
+    private let writeQueue: BlockingQueue<WriteEvent>
 
-    private let writeBuffer = ByteBuffer.allocate(8192, expandSupport: false)
+    private let writeBuffer: ByteBuffer
 
     private var writeThreadIdleTimeout: Duration = Duration.second * 60
 
-    public init(connection: SocketConnection) {
+    public init(connection: SocketConnection, options: TcpSocketOptions) {
         this.connection = connection
-    }
-
-    public func setWriteThreadIdleTimeout(writeThreadIdleTimeout: Duration) {
-        if (writeThreadIdleTimeout > Duration.Zero) {
+        this.writeQueue = BlockingQueue<WriteEvent>(options.writeQueueSize)
+        this.writeBuffer = ByteBuffer.allocate(options.writeBufferSize, expandSupport: false)
+        if (options.writeThreadIdleTimeout > Duration.Zero) {
             this.writeThreadIdleTimeout = writeThreadIdleTimeout
         }
     }

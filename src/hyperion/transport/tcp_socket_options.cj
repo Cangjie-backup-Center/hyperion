@@ -122,7 +122,7 @@ public open class TcpSocketOptions {
         }
     }
 
-    // 异步写数据
+    // 异步写数据，每个连接一个写线程
     private var asyncWriteVal: Bool = true
 
     public mut prop asyncWrite: Bool {
@@ -131,6 +131,34 @@ public open class TcpSocketOptions {
         }
         set(v) {
             this.asyncWriteVal = v
+        }
+    }
+
+    // 写队列长度，asyncWrite为true时使用
+    private var writeQueueSizeVal: Int64 = 8192
+
+    public mut prop writeQueueSize: Int64 {
+        get() {
+            writeQueueSizeVal
+        }
+        set(v) {
+            if (v > 0) {
+                this.writeQueueSizeVal = v
+            }
+        }
+    }
+
+    // 写缓冲区大小，asyncWrite为true时使用，可以减少Socket write系统调用
+    private var writeBufferSizeVal: Int64 = 8192
+
+    public mut prop writeBufferSize: Int64 {
+        get() {
+            writeBufferSizeVal
+        }
+        set(v) {
+            if (v > 0) {
+                this.writeBufferSizeVal = v
+            }
         }
     }
 

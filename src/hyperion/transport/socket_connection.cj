@@ -49,7 +49,7 @@ public open class SocketConnection <: Connection {
 
     private var readTimeout: ?Duration = None
 
-    private var asyncWrite: Bool = false
+    private var asyncWrite: Bool = true
 
     private let remoteAddress: SocketAddress
 
@@ -88,8 +88,7 @@ public open class SocketConnection <: Connection {
 
         this.asyncWrite = options.asyncWrite
         if (asyncWrite) {
-            let created = WriteEventLoopHandler(this)
-            created.setWriteThreadIdleTimeout(options.writeThreadIdleTimeout)
+            let created = WriteEventLoopHandler(this, options)
             writeEventLoop.compareAndSwap(None, created)
         }
     }
