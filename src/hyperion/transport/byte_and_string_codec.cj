@@ -28,7 +28,7 @@ import hyperion.logadapter.LogLevel
 /**
  * 将String转换为ByteBuffer
  */
-public class StringToByteMessageEncoder <: TypedProtocolEncoder<String, ByteBuffer> {
+public class StringToByteMessageEncoder <: TypedMarshallerEncoder<String> {
     public func doEncode(context: IoFilterContext, session: Session, outMessage: String): Unit {
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Encoding message: ${outMessage}")
@@ -52,7 +52,7 @@ public class StringToByteMessageEncoder <: TypedProtocolEncoder<String, ByteBuff
 /**
  * 将ByteBuffer转换为String
  */
-public class ByteToStringMessageDecoder <: TypedProtocolDecoder<ByteBuffer, String> {
+public class ByteToStringMessageDecoder <: TypedUnmarsahllerDecoder<ByteBuffer> {
     public func doDecode(context: IoFilterContext, session: Session, inMessage: ByteBuffer): Unit {
         if (logger.isTraceEnabled()) {
             logger.log(LogLevel.TRACE, "Decoding message: ${inMessage}")

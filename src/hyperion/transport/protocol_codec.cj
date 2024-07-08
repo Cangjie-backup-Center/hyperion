@@ -56,6 +56,26 @@ public interface ProtocolDecoder <: ToString {
 }
 
 /**
+ * 编解码结果记录
+ *
+ */
+public open class ProtocolCodecResult<T> {
+    protected let messages = LinkedList<T>()
+
+    public func offer(message: T): Unit {
+        messages.append(message)
+    }
+
+    public func getMessages(): LinkedList<T> {
+        return messages
+    }
+
+    public func takeMessages(): ?T {
+        return messages.popFirst()
+    }
+}
+
+/**
  * 编解码异常
  *
  */
@@ -101,6 +121,92 @@ public abstract class TypedProtocolEncoder<MARSHALLER, UNMARSHALLER> <: Protocol
         }
 
         if (let Some(message) <- toEncodeMessage(outMessage)) {
+            let codecResult = doEncode(session, message)
+
+            for (mesage in codecResult.getMessages()) {
+                context.offerMessage(mesage)
+            }
+        } else {
+            let exception = ProtocolCodecException("Could not convert to EncodeMessage by ${toString()}")
+            context.exceptionCaught(exception)
+        }
+    }
+
+    public open func doEncode(session: Session, outMessage: MARSHALLER): ProtocolCodecResult<UNMARSHALLER>
+}
+
+/**
+ * 带泛型支持的解码器
+ *
+ */
+public abstract class TypedProtocolDecoder<UNMARSHALLER, MARSHALLER> <: ProtocolDecoder {
+    protected static let logger = LoggerFactory.getLogger("transport")
+
+    public open override func supportDecode(message: Any): Bool {
+        if (let Some(message) <- toDecodeMessage(message)) {
+            return true
+        }
+
+        return false
+    }
+
+    public open func toDecodeMessage(outMessage: Any): ?UNMARSHALLER {
+        return outMessage as UNMARSHALLER
+    }
+
+    /**
+     * 编码
+     *
+     */
+    public open func decode(context: IoFilterContext, session: Session, outMessage: Any): Unit {
+        if (context.isExceptionCaughted()) {
+            return
+        }
+
+        if (let Some(message) <- toDecodeMessage(outMessage)) {
+            let codecResult = doDecode(session, message)
+
+            for (mesage in codecResult.getMessages()) {
+                context.offerMessage(mesage)
+            }
+        } else {
+            let exception = ProtocolCodecException("Could not convert to decodeMessage by ${toString()}")
+            context.exceptionCaught(exception)
+        }
+    }
+
+    public open func doDecode(session: Session, outMessage: UNMARSHALLER): ProtocolCodecResult<MARSHALLER>
+}
+
+/**
+ * 带泛型支持的编码器
+ *
+ */
+public abstract class TypedMarshallerEncoder<MARSHALLER> <: ProtocolEncoder {
+    protected static let logger = LoggerFactory.getLogger("transport")
+
+    public open override func supportEncode(message: Any): Bool {
+        if (let Some(message) <- toEncodeMessage(message)) {
+            return true
+        }
+
+        return false
+    }
+
+    public open func toEncodeMessage(outMessage: Any): ?MARSHALLER {
+        return outMessage as MARSHALLER
+    }
+
+    /**
+     * 编码
+     *
+     */
+    public open override func encode(context: IoFilterContext, session: Session, outMessage: Any): Unit {
+        if (context.isExceptionCaughted()) {
+            return
+        }
+
+        if (let Some(message) <- toEncodeMessage(outMessage)) {
             doEncode(context, session, message)
         } else {
             let exception = ProtocolCodecException("Could not convert to EncodeMessage by ${toString()}")
@@ -115,7 +221,7 @@ public abstract class TypedProtocolEncoder<MARSHALLER, UNMARSHALLER> <: Protocol
  * 带泛型支持的解码器
  *
  */
-public abstract class TypedProtocolDecoder<UNMARSHALLER, MARSHALLER> <: ProtocolDecoder {
+public abstract class TypedUnmarsahllerDecoder<UNMARSHALLER> <: ProtocolDecoder {
     protected static let logger = LoggerFactory.getLogger("transport")
 
     public open override func supportDecode(message: Any): Bool {

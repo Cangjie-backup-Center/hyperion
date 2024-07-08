@@ -30,7 +30,7 @@ import hyperion.logadapter.LogLevel
 /**
  * 封装为带长度的报文
  */
-public class LengthBasedFrameEncoder <: TypedProtocolEncoder<ByteBuffer, ByteBuffer> {
+public class LengthBasedFrameEncoder <: TypedMarshallerEncoder<ByteBuffer> {
     private let lengthFieldSizeVal: Int64
 
     private let includesLengthFieldSize: Bool
@@ -119,7 +119,7 @@ public class LengthBasedFrameEncoder <: TypedProtocolEncoder<ByteBuffer, ByteBuf
 /**
  * 拆解带长度的报文
  */
-public class LengthBasedFrameDecoder <: TypedProtocolDecoder<ByteBuffer, ByteBuffer> & MessageCompletedHandler {
+public class LengthBasedFrameDecoder <: TypedUnmarsahllerDecoder<ByteBuffer> & MessageCompletedHandler {
     private let lengthFieldSizeVal: Int64
 
     private let includesLengthFieldSize: Bool
