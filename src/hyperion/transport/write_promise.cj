@@ -26,139 +26,69 @@ package hyperion.transport
 from std import sync.Monitor
 
 /**
-  * 用于注册回调逻辑
-  */
+ * 用于注册回调逻辑
+ */
 public interface WriteActionListener {
     func beforeWrite(): Unit
 }
 
 /**
-  * 跟踪写数据操作是否成功。
-  *
-  * 每个请求使用一个单独的WritePromise，不能多请求共享使用。
-  */
-public class WritePromise {
-    private var success: ?Bool = None
+ * 跟踪写数据操作是否成功。
+ *
+ * 每个请求使用一个单独的WriteBeforePromise，不能多请求共享使用。
+ */
+public open class WriteBeforePromise {
 
-    private var exception: ?Exception = None
+    // 针对只需要一个WriteActionListener的场景的优化
+    private var firstListener: ?WriteActionListener = None
 
-    private let listeners = ArrayList<WriteActionListener>()
+    private var listeners: ?ArrayList<WriteActionListener> = None
 
     private let calledBeforeWrite = AtomicBool(false)
-
-    private let monitor = AtomicOptionReference<Monitor>()
-
-    private var awaitCompleteTimeout: Duration = Duration.second * 60
-
-    public func setSuccess(): Unit {
-        this.success = true
-        if (let Some(monitor) <- monitor.load()) {
-            monitor.notifyAll()
-        }
-    }
-
-    public func setFailure(ex: Exception): Unit {
-        this.exception = ex
-        this.success = false
-        if (let Some(monitor) <- monitor.load()) {
-            monitor.notifyAll()
-        }
-    }
-
-    /**
-     * 等待写数据操作完成
-     */
-    public func awaitComplete() {
-        if (let Some(success) <- success) {
-            return
-        }
-
-        if (let Some(ex) <- exception) {
-            return
-        }
-
-        let endTime = DateTime.now().toUnixTimeStamp().toMilliseconds() + awaitCompleteTimeout.toMilliseconds()
-        var remainingTime = awaitCompleteTimeout.toMilliseconds()
-        let monitor = getMonitor()
-        synchronized(monitor) {
-            while (true) {
-                if (let Some(success) <- success) {
-                    return
-                }
-
-                if (let Some(ex) <- exception) {
-                    return
-                }
-
-                if (remainingTime <= 0) {
-                    break
-                }
-
-                monitor.wait(timeout: Duration.millisecond * remainingTime)
-                remainingTime = endTime - DateTime.now().toUnixTimeStamp().toMilliseconds()
-            }
-        }
-
-        throw TransportException("Unable to await WritePromise complete in ${awaitCompleteTimeout}")
-    }
-
-    private func getMonitor(): Monitor {
-        if (let Some(monitor) <- monitor.load()) {
-            return monitor
-        } else {
-            let created = Monitor()
-            if (monitor.compareAndSwap(None, created)) {
-                return created
-            }
-
-            if (let Some(monitor) <- monitor.load()) {
-                return monitor
-            }
-        }
-
-        throw TransportException("Failure to obtain monitor for WritePromise")
-    }
-
-    public func isSuccess(waitComplete!: Bool): Bool {
-        if (waitComplete) {
-            this.awaitComplete()
-        }
-
-        if (let Some(success) <- success) {
-            return success
-        }
-
-        return false
-    }
-
-    public func getFailure(waitComplete!: Bool): ?Exception {
-        if (waitComplete) {
-            this.awaitComplete()
-        }
-
-        if (let Some(ex) <- exception) {
-            return ex
-        }
-
-        return None
-    }
 
     /*
      * 添加写之前的回调器
      */
     public func addWriteActionListener(listener: WriteActionListener): Unit {
-        listeners.append(listener)
+        if (firstListener.isNone()) {
+            // 针对只需要一个WriteActionListener的场景的优化, 不需要使用数组
+            firstListener = listener
+            return
+        }
+
+        getListeners().append(listener)
+    }
+
+    private func getListeners(): ArrayList<WriteActionListener> {
+        if (let Some(listeners) <- listeners) {
+            return listeners
+        } else {
+            let listeners = ArrayList<WriteActionListener>()
+            this.listeners = listeners
+            return listeners
+        }
     }
 
     /**
      * 写入之前回调
      */
     public func beforeWrite(): Unit {
-        if (listeners.size > 0 && calledBeforeWrite.compareAndSwap(false, true)) {
+        if (let Some(firstListener) <- this.firstListener) {
             // 因每个请求使用一个单独的WritePromise，不能多请求共享使用，应避免重复调用callback
-            for (listener in listeners) {
-                listener.beforeWrite()
+            if (calledBeforeWrite.compareAndSwap(false, true)) {
+                firstListener.beforeWrite()
+
+                if (let Some(listeners) <- this.listeners) {
+                    for (listener in listeners) {
+                        listener.beforeWrite()
+                    }
+                }
             }
         }
     }
 }
+
+/**
+ * 为已经依赖了WritePromise类的程序保留编译时兼容性
+ */
+public class WritePromise <: WriteBeforePromise {}

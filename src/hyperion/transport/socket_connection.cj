@@ -196,7 +196,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func realWrite(buffer: Array<Byte>, promise: WritePromise): Unit {
+    public func realWrite(buffer: Array<Byte>, promise: WriteBeforePromise): Unit {
         checkOpen()
         try {
             if (logger.isTraceEnabled()) {
@@ -205,10 +205,7 @@ public open class SocketConnection <: Connection {
 
             promise.beforeWrite()
             socket.write(buffer)
-            promise.setSuccess()
         } catch (ex: SocketException | SocketTimeoutException | IOException) {
-            promise.setFailure(ex)
-
             close(markInvalid: true)
             logger.log(
                 LogLevel.ERROR,
@@ -219,7 +216,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func realWrite(buffers: Array<Array<Byte>>, promise: WritePromise): Unit {
+    public func realWrite(buffers: Array<Array<Byte>>, promise: WriteBeforePromise): Unit {
         checkOpen()
         try {
             promise.beforeWrite()
@@ -229,11 +226,7 @@ public open class SocketConnection <: Connection {
                 }
                 socket.write(buffer)
             }
-
-            promise.setSuccess()
         } catch (ex: SocketException | SocketTimeoutException | IOException) {
-            promise.setFailure(ex)
-
             close(markInvalid: true)
             logger.log(
                 LogLevel.ERROR,
@@ -256,13 +249,13 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    private func doSyncWrite(buffer: Array<Byte>, promise: WritePromise) {
+    private func doSyncWrite(buffer: Array<Byte>, promise: WriteBeforePromise) {
         synchronized(writeLock) {
             realWrite(buffer, promise)
         }
     }
 
-    private func doSyncWrite(buffers: Array<Array<Byte>>, promise: WritePromise) {
+    private func doSyncWrite(buffers: Array<Array<Byte>>, promise: WriteBeforePromise) {
         synchronized(writeLock) {
             realWrite(buffers, promise)
         }
@@ -319,7 +312,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func write(buffer: Array<Byte>, promise: WritePromise): Unit {
+    public func write(buffer: Array<Byte>, promise: WriteBeforePromise): Unit {
         checkOpen()
 
         if (logger.isTraceEnabled()) {
@@ -333,7 +326,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func write(buffer: Array<Byte>, startPos: Int64, length: Int64, promise: WritePromise): Unit {
+    public func write(buffer: Array<Byte>, startPos: Int64, length: Int64, promise: WriteBeforePromise): Unit {
         checkOpen()
 
         if (startPos < 0) {
@@ -371,7 +364,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func gatheringWrite(gatheredBuffers: Array<Array<Byte>>, promise: WritePromise): Unit {
+    public func gatheringWrite(gatheredBuffers: Array<Array<Byte>>, promise: WriteBeforePromise): Unit {
         if (asyncWrite) {
             let writeItem = WriteEvent(gatheredBuffers, promise: promise)
             doAsyncWrite(writeItem)
@@ -380,7 +373,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func write(buffer: ByteBuffer, promise: WritePromise): Unit {
+    public func write(buffer: ByteBuffer, promise: WriteBeforePromise): Unit {
         write(buffer.toArray(), promise)
     }
 
@@ -401,7 +394,7 @@ public open class SocketConnection <: Connection {
         }
     }
 
-    public func gatheringWrite(gatheredBuffers: Array<ByteBuffer>, promise: WritePromise): Unit {
+    public func gatheringWrite(gatheredBuffers: Array<ByteBuffer>, promise: WriteBeforePromise): Unit {
         let complex = Array<Array<Byte>>(gatheredBuffers.size, item: Array<Byte>())
         for (i in 0..gatheredBuffers.size) {
             complex[i] = gatheredBuffers[i].toArray()

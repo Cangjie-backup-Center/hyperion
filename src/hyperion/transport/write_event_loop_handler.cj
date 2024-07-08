@@ -28,15 +28,15 @@ from std import time.{Duration, DurationExtension}
 public struct WriteEvent {
     let single: ?Array<Byte>
     let complex: ?Array<Array<Byte>>
-    let promise: ?WritePromise
+    let promise: ?WriteBeforePromise
 
-    public init(single: Array<Byte>, promise!: ?WritePromise) {
+    public init(single: Array<Byte>, promise!: ?WriteBeforePromise) {
         this.single = single
         this.complex = None
         this.promise = promise
     }
 
-    public init(complex: ?Array<Array<Byte>>, promise!: ?WritePromise) {
+    public init(complex: ?Array<Array<Byte>>, promise!: ?WriteBeforePromise) {
         this.single = None
         this.complex = complex
         this.promise = promise

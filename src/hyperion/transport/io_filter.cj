@@ -41,7 +41,7 @@ public class IoFilterContext {
 
     private var readCompletion: ?ReadCompletion = None
 
-    private var writePromise: ?WritePromise = None
+    private var writePromise: ?WriteBeforePromise = None
 
     public func exceptionCaught(exception: Exception) {
         this.exception = exception
@@ -67,11 +67,11 @@ public class IoFilterContext {
         return this.readCompletion
     }
 
-    public func setWritePromise(writePromise: WritePromise): Unit {
+    public func setWritePromise(writePromise: WriteBeforePromise): Unit {
         this.writePromise = writePromise
     }
 
-    public func getWritePromise(): ?WritePromise {
+    public func getWritePromise(): ?WriteBeforePromise {
         return this.writePromise
     }
 

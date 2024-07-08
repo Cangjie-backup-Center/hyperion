@@ -66,14 +66,14 @@ public interface Session <: Resource {
      *
      * @throws TransportException
      */
-    func writeMessage(message: Any, writePromise: WritePromise): Unit
+    func writeMessage(message: Any, writePromise: WriteBeforePromise): Unit
 
     /**
      * 写消息并刷新缓冲区
      *
      * @throws TransportException
      */
-    func writeAndFlushMessage(message: Any, writePromise: WritePromise): Unit
+    func writeAndFlushMessage(message: Any, writePromise: WriteBeforePromise): Unit
 
     func flush(): Unit
 
@@ -209,7 +209,7 @@ public open class DefaultSession <: Session {
     /**
      * 写出单个ByteBuffer
      */
-    private func writeOnConn(message: Any, promise!: ?WritePromise = None) {
+    private func writeOnConn(message: Any, promise!: ?WriteBeforePromise = None) {
         if (let Some(buffer) <- message as ByteBuffer) {
             if (let Some(writePromise) <- promise) {
                 connectionVal.write(buffer.toArray(), writePromise)
@@ -228,7 +228,7 @@ public open class DefaultSession <: Session {
     /**
      * 写出多个ByteBuffer
      */
-    private func gatheringWriteOnConn(messages: ArrayList<Any>, promise!: ?WritePromise = None) {
+    private func gatheringWriteOnConn(messages: ArrayList<Any>, promise!: ?WriteBeforePromise = None) {
         let results = Array<Array<Byte>>(messages.size, item: emptyArray)
         var index = 0
         for (message in messages) {
@@ -262,7 +262,7 @@ public open class DefaultSession <: Session {
         flush()
     }
 
-    public func writeMessage(message: Any, writePromise: WritePromise): Unit {
+    public func writeMessage(message: Any, writePromise: WriteBeforePromise): Unit {
         let context = IoFilterContext()
         context.setWritePromise(writePromise)
         writeMessage(message, context)
@@ -273,7 +273,7 @@ public open class DefaultSession <: Session {
      *
      * @throws TransportException
      */
-    public open func writeAndFlushMessage(message: Any, writePromise: WritePromise): Unit {
+    public open func writeAndFlushMessage(message: Any, writePromise: WriteBeforePromise): Unit {
         checkStatus()
         writeMessage(message, writePromise)
         flush()
