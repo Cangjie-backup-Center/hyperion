@@ -174,6 +174,7 @@ public class WriteEventLoopHandler {
             // 先写出WriteBuffer中的内容
             connection.realWrite(writeBuffer.flip().toArray())
             writeBuffer.clear()
+            connection.flush()
         }
     }
 
