@@ -35,7 +35,8 @@ public class EchoRequest <: ToString {
 
     private var exception: ?Exception = None<Exception>
 
-    private let monitor = Monitor()
+    // 因发送请求和等待请求响应在同一个线程，可以使用ThreadLocal中缓存的Monitor
+    private let monitor = MonitorCaches.getMonitor()
 
     public init(messageId: Int64, message: String) {
         this.messageId = messageId
