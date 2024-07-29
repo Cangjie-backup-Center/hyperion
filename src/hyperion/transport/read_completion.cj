@@ -55,7 +55,7 @@ public interface ReadCompletionListener {
  * 处理ReadCompletionListener回调的Handler，每个连接只能至多配置一个。
  */
 public class ReadCompletionHandler {
-    private let listeners = ArrayList<ReadCompletionListener>()
+    private let listeners = LinkedList<ReadCompletionListener>()
 
     /*
      * 添加读完报文之后的回调器

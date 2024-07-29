@@ -23,7 +23,6 @@
 
 package hyperion.transport
 
-from std import collection.ArrayList
 from std import collection.LinkedList
 from std import collection.concurrent.BlockingQueue
 
@@ -37,7 +36,7 @@ public class IoFilterContext {
     /**
      * 记录IoFilter处理的结果消息，通常一个IoFilter只产生一个结果消息，但是允许IoFilter产生多个结果消息， 例如LengthBasedFrameCodec。
      */
-    private var outMessages: ArrayList<Any> = ArrayList<Any>()
+    private var outMessages: LinkedList<Any> = LinkedList<Any>()
 
     private var readCompletion: ?ReadCompletion = None
 
@@ -84,15 +83,27 @@ public class IoFilterContext {
         this.outMessages.append(out)
     }
 
+    public func takeMessage(): ?Any {
+        return outMessages.popFirst()
+    }
+
+    public func takeAllMessages(): LinkedList<Any> {
+        let result = LinkedList<Any>()
+        for (message in outMessages) {
+            result.append(message)
+        }
+        return result
+    }
+
     public func getMessage(): ?Any {
-        if (outMessages.size > 0) {
-            return outMessages[0]
+        if (let Some(node) <- outMessages.firstNode()) {
+            return node.value
         }
 
         return None
     }
 
-    public func getAllMessages(): ArrayList<Any> {
+    public func getAllMessages(): LinkedList<Any> {
         return this.outMessages
     }
 
@@ -155,33 +166,37 @@ public abstract open class SingularMessageIoFilter <: IoFilter {
             return
         }
 
+        // 调用context.getAllMessages，减少List的创建
         let inMessages = context.getAllMessages()
-        if (inMessages.isEmpty()) {
-            let ex = TransportException("Empty inbound messages")
-            processInboundException(context, session, ex)
-            return
+        if (!inMessages.isEmpty()) {
+            try {
+                checkInboundMessage(context, session, inMessages)
+            } catch (ex: Exception) {
+                processInboundException(context, session, ex)
+                return
+            }
+
+            if (let Some(node) <- inMessages.firstNode()) {
+                let inMessage = node.value
+                context.clearMessages()
+                try {
+                    processInboundMessage(context, session, inMessage)
+                } catch (ex: Exception) {
+                    processInboundException(context, session, ex)
+                }
+                return
+            }
         }
 
-        try {
-            checkInboundMessage(context, session, inMessages)
-        } catch (ex: Exception) {
-            processInboundException(context, session, ex)
-            return
-        }
-
-        try {
-            let inMessage = inMessages[0]
-            context.clearMessages()
-            processInboundMessage(context, session, inMessage)
-        } catch (ex: Exception) {
-            processInboundException(context, session, ex)
-        }
+        let ex = TransportException("Empty inbound messages")
+        processInboundException(context, session, ex)
+        return
     }
 
     /**
      * 检查入栈消息
      */
-    protected open func checkInboundMessage(context: IoFilterContext, session: Session, inMessages: ArrayList<Any>): Unit {
+    protected open func checkInboundMessage(context: IoFilterContext, session: Session, inMessages: LinkedList<Any>): Unit {
     }
 
     /**
@@ -212,33 +227,38 @@ public abstract open class SingularMessageIoFilter <: IoFilter {
             return
         }
 
+        // 调用context.getAllMessages，减少List的创建
         let outMessages = context.getAllMessages()
-        if (outMessages.isEmpty()) {
-            let ex = TransportException("Empty outbound messages")
-            processOutboundException(context, session, ex)
-            return
+        if (!outMessages.isEmpty()) {
+            try {
+                checkOutboundMessage(context, session, outMessages)
+            } catch (ex: Exception) {
+                processOutboundException(context, session, ex)
+                return
+            }
+
+            if (let Some(node) <- outMessages.firstNode()) {
+                let outMessage = node.value
+                context.clearMessages()
+
+                try {
+                    processOutboundMessage(context, session, outMessage)
+                } catch (ex: Exception) {
+                    processOutboundException(context, session, ex)
+                }
+                return
+            }
         }
 
-        try {
-            checkOutboundMessage(context, session, outMessages)
-        } catch (ex: Exception) {
-            processOutboundException(context, session, ex)
-            return
-        }
-
-        try {
-            let outMessage = outMessages[0]
-            context.clearMessages()
-            processOutboundMessage(context, session, outMessage)
-        } catch (ex: Exception) {
-            processOutboundException(context, session, ex)
-        }
+        let ex = TransportException("Empty outbound messages")
+        processOutboundException(context, session, ex)
+        return
     }
 
     /**
      * 检查出栈消息
      */
-    protected open func checkOutboundMessage(context: IoFilterContext, session: Session, outMessages: ArrayList<Any>): Unit {
+    protected open func checkOutboundMessage(context: IoFilterContext, session: Session, outMessages: LinkedList<Any>): Unit {
     }
 
     /**
@@ -302,7 +322,7 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func inbound(context: IoFilterContext, session: Session, message: Any): ArrayList<Any> {
+    public func inbound(context: IoFilterContext, session: Session, message: Any): LinkedList<Any> {
         context.offerMessage(message)
         return inbound(context, session)
     }
@@ -314,7 +334,7 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func onConnectionReadException(session: Session, exception: Exception): ArrayList<Any> {
+    public func onConnectionReadException(session: Session, exception: Exception): LinkedList<Any> {
         let context = IoFilterContext()
         context.exceptionCaught(exception)
         return inbound(context, session)
@@ -342,7 +362,7 @@ public class IoFilterChain <: MessageCompletedHandler {
             }
         }
 
-        // 返回ArrayList<Any>，避免处理?Any
+        // 返回LinkedList<Any>，避免处理?Any
         return context.getAllMessages()
     }
 
@@ -351,7 +371,7 @@ public class IoFilterChain <: MessageCompletedHandler {
      *
      * @throws TransportException
      */
-    public func outbound(context: IoFilterContext, session: Session, message: Any): ArrayList<Any> {
+    public func outbound(context: IoFilterContext, session: Session, message: Any): LinkedList<Any> {
         context.offerMessage(message)
         // 倒序方式处理
         for (handler in reverseFilters) {

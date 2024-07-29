@@ -42,7 +42,7 @@ public open class WriteBeforePromise {
     // 针对只需要一个WriteActionListener的场景的优化
     private var firstListener: ?WriteActionListener = None
 
-    private var listeners: ?ArrayList<WriteActionListener> = None
+    private var listeners: ?LinkedList<WriteActionListener> = None
 
     private let calledBeforeWrite = AtomicBool(false)
 
@@ -59,11 +59,11 @@ public open class WriteBeforePromise {
         getListeners().append(listener)
     }
 
-    private func getListeners(): ArrayList<WriteActionListener> {
+    private func getListeners(): LinkedList<WriteActionListener> {
         if (let Some(listeners) <- listeners) {
             return listeners
         } else {
-            let listeners = ArrayList<WriteActionListener>()
+            let listeners = LinkedList<WriteActionListener>()
             this.listeners = listeners
             return listeners
         }

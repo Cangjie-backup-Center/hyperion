@@ -267,7 +267,7 @@ public abstract class ReadEventLoopHandler <: Runnable {
         }
     }
 
-    public func processMessage(messages: ArrayList<Any>): Unit
+    public func processMessage(messages: LinkedList<Any>): Unit
 }
 
 /**
@@ -282,7 +282,7 @@ public class StickyReadInboudHandler <: ReadEventLoopHandler {
         session.onConnectionReadException(ex)
     }
 
-    public func processMessage(messages: ArrayList<Any>): Unit {
+    public func processMessage(messages: LinkedList<Any>): Unit {
         // do nothing
     }
 }
@@ -299,7 +299,7 @@ public open class StickyReadInboudOutboundHandler <: ReadEventLoopHandler {
         // do nothing
     }
 
-    public func processMessage(messages: ArrayList<Any>): Unit {
+    public func processMessage(messages: LinkedList<Any>): Unit {
         for (message in messages) {
             session.writeMessage(message)
         }

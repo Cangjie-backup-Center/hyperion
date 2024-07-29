@@ -358,7 +358,7 @@ public abstract class EventLoopHandler <: Runnable {
 
     public func onConnectionReadException(ex: Exception): Unit
 
-    public func processMessage(messages: ArrayList<Any>): Unit
+    public func processMessage(messages: LinkedList<Any>): Unit
 }
 
 /**
@@ -373,7 +373,7 @@ public class SimpleInboudEventLoopHandler <: EventLoopHandler {
         session.onConnectionReadException(ex)
     }
 
-    public func processMessage(messages: ArrayList<Any>): Unit {
+    public func processMessage(messages: LinkedList<Any>): Unit {
         // do nothing
     }
 }
@@ -390,7 +390,7 @@ public open class SimpleInboudOutboundEventLoopHandler <: EventLoopHandler {
         // do nothing
     }
 
-    public func processMessage(messages: ArrayList<Any>): Unit {
+    public func processMessage(messages: LinkedList<Any>): Unit {
         for (message in messages) {
             session.writeMessage(message)
         }

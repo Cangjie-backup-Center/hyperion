@@ -97,14 +97,14 @@ public interface IoSession <: Session {
      *
      * @throws TransportException
      */
-    func onMessageRead(buffer: ByteBuffer): ArrayList<Any>
+    func onMessageRead(buffer: ByteBuffer): LinkedList<Any>
 
     /**
      * 读消息
      *
      * @throws TransportException
      */
-    func onMessageRead(buffer: ByteBuffer, readCompletion: ReadCompletion): ArrayList<Any>
+    func onMessageRead(buffer: ByteBuffer, readCompletion: ReadCompletion): LinkedList<Any>
 
     /**
      * 处理在连接上读原始数据的异常
@@ -197,7 +197,11 @@ public open class DefaultSession <: Session {
         let bufferList = filterChainVal.outbound(context, this, message)
         try {
             if (bufferList.size == 1) {
-                writeOnConn(bufferList[0], promise: context.getWritePromise())
+                if (let Some(node) <- bufferList.firstNode()) {
+                    writeOnConn(node.value, promise: context.getWritePromise())
+                } else {
+                    throw TransportException("Empty outbound messages")
+                }
             } else {
                 gatheringWriteOnConn(bufferList, promise: context.getWritePromise())
             }
@@ -228,7 +232,7 @@ public open class DefaultSession <: Session {
     /**
      * 写出多个ByteBuffer
      */
-    private func gatheringWriteOnConn(messages: ArrayList<Any>, promise!: ?WriteBeforePromise = None) {
+    private func gatheringWriteOnConn(messages: LinkedList<Any>, promise!: ?WriteBeforePromise = None) {
         let results = Array<Array<Byte>>(messages.size, item: emptyArray)
         var index = 0
         for (message in messages) {
@@ -318,13 +322,13 @@ public open class DefaultIoSession <: DefaultSession & IoSession {
         filterChain.messageCompleted(buffer, status)
     }
 
-    public open func onMessageRead(buffer: ByteBuffer): ArrayList<Any> {
+    public open func onMessageRead(buffer: ByteBuffer): LinkedList<Any> {
         checkStatus()
         let context = IoFilterContext()
         return filterChain.inbound(context, this, buffer)
     }
 
-    public open func onMessageRead(buffer: ByteBuffer, readCompletion: ReadCompletion): ArrayList<Any> {
+    public open func onMessageRead(buffer: ByteBuffer, readCompletion: ReadCompletion): LinkedList<Any> {
         let context = IoFilterContext()
         context.setReadCompletion(readCompletion)
         return filterChain.inbound(context, this, buffer)
