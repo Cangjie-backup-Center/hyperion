@@ -23,13 +23,11 @@
 
 package hyperion.transport
 
-from std import time.{Duration, DurationExtension}
-import hyperion.objectpool.ObjectPool
-import hyperion.objectpool.GenericObjectPool
-import hyperion.objectpool.NonExclusiveObjectPool
-import hyperion.objectpool.PoolConfig
-import hyperion.threadpool.ThreadPool
-
+/**
+ * 客户端特有的配置
+ *
+ * @author yangfuping
+ */
 public open class ClientEndpointConfig <: TcpSocketOptions {
     // 服务端监听地址
     private var hostVal: String = "127.0.0.1"
@@ -170,6 +168,11 @@ public open class ClientEndpointConfig <: TcpSocketOptions {
     }
 }
 
+/**
+ * TCP客户端实现的入口类
+ *
+ * @author yangfuping
+ */
 public open class ClientTcpEndpoint <: AbstractEndPoint {
     protected static let logger = LoggerFactory.getLogger("transport")
     private let connectionConfig: ClientEndpointConfig

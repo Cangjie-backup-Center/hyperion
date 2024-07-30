@@ -23,10 +23,10 @@
 
 package hyperion.buffer
 
-from std import sync.AtomicInt64
-
 /**
  * ByteBuffer的引用计数，用于池化处理。
+ *
+ * @author yangfuping
  */
 public class ReferenceCounted {
 

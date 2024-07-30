@@ -23,9 +23,11 @@
 
 package hyperion.transport
 
-from std import sync.AtomicBool
-import hyperion.threadpool.ThreadPool
-
+/**
+ * TCP通信客户端或者服务端入口
+ * 
+ * @author yangfuping
+ */
 public interface Endpoint {
     prop filterChain: IoFilterChain
 
@@ -40,6 +42,11 @@ public interface Endpoint {
     func stop(): Unit
 }
 
+/**
+ *  TCP通信客户端或者服务端入口的公共父类
+ *
+ * @author yangfuping
+ */
 public abstract class AbstractEndPoint <: Endpoint {
     protected let ioFilterChain = IoFilterChain()
 

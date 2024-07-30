@@ -27,6 +27,8 @@ package hyperion.buffer
  * 底层使用数组的ByteBuffer实现
  *
  * 非线程安全
+ *
+ * @author yangfuping
  */
 public open class ArrayByteBuffer <: ByteBuffer & ToString {
     private var bufferVal: Array<Byte>

@@ -23,11 +23,10 @@
 
 package hyperion.transport
 
-import hyperion.logadapter.CauseEmbedded
-
 /**
  * 传输异常
  *
+ * @author yangfuping
  */
 public open class TransportException <: Exception & CauseEmbedded {
     private var cause: ?Exception = None<Exception>

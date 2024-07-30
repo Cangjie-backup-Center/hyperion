@@ -23,8 +23,11 @@
 
 package hyperion.transport
 
-from std import time.{Duration, DurationExtension}
-
+/**
+ * 写事件
+ * 
+ * @author yangfuping
+ */
 public struct WriteEvent {
     let single: ?Array<Byte>
     let complex: ?Array<Array<Byte>>
@@ -43,6 +46,11 @@ public struct WriteEvent {
     }
 }
 
+/**
+ * 循环写消息的Handler
+ * 
+ * @author yangfuping
+ */
 public class WriteEventLoopHandler {
     protected static let logger = LoggerFactory.getLogger("transport")
 

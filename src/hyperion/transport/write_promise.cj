@@ -23,10 +23,10 @@
 
 package hyperion.transport
 
-from std import sync.Monitor
-
 /**
  * 用于注册回调逻辑
+ *
+ * @author yangfuping
  */
 public interface WriteActionListener {
     func beforeWrite(): Unit
@@ -36,6 +36,8 @@ public interface WriteActionListener {
  * 跟踪写数据操作是否成功。
  *
  * 每个请求使用一个单独的WriteBeforePromise，不能多请求共享使用。
+ *
+ * @author yangfuping
  */
 public open class WriteBeforePromise {
 
@@ -90,5 +92,7 @@ public open class WriteBeforePromise {
 
 /**
  * 为已经依赖了WritePromise类的程序保留编译时兼容性
+ *
+ * @author yangfuping
  */
 public class WritePromise <: WriteBeforePromise {}

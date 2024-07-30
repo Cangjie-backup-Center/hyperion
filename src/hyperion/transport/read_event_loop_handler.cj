@@ -23,23 +23,12 @@
 
 package hyperion.transport
 
-from std import socket.SocketException
-from std import socket.SocketTimeoutException
-from std import time.DateTime
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
-import hyperion.buffer.ArrayByteBuffer
-import hyperion.buffer.ArrayByteBufferAllocator
-import hyperion.buffer.ByteBuffer
-import hyperion.buffer.ByteBufferAllocator
-import hyperion.buffer.PooledArrayByteBufferAllocator
-import hyperion.threadpool.Runnable
-
 /**
  * 读消息事件处理器
  *
  * 支持在当前线程编解码和处理消息，或者将编解码和处理消息的任务交给业务线程池去执行
+ *
+ * @author yangfuping
  */
 public abstract class ReadEventLoopHandler <: Runnable {
     protected static let logger = LoggerFactory.getLogger("transport")

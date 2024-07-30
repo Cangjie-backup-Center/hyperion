@@ -25,6 +25,8 @@ package hyperion.objectpool
 
 /*
  * 对象工厂
+ *
+ * @author yangfuping
  */
 public interface PooledObjectFactory<T> where T <: Hashable & Equatable<T> {
 

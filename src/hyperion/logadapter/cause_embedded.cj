@@ -25,6 +25,8 @@ package hyperion.logadapter
 
 /**
  * 带Cause的Exception
+ *
+ * @author yangfuping
  */
 public interface CauseEmbedded {
 

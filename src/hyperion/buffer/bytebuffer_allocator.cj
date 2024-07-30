@@ -23,10 +23,11 @@
 
 package hyperion.buffer
 
-from std import collection.concurrent.ArrayBlockingQueue
-from std import sync.AtomicInt64
-from std import time.DateTime
-
+/**
+ * ByteBuffer分配器
+ *
+ * @author yangfuping
+ */
 public abstract class ByteBufferAllocator <: Equatable<ByteBufferAllocator> {
     protected static let logger = LoggerFactory.getLogger("transport")
 
@@ -57,6 +58,7 @@ public abstract class ByteBufferAllocator <: Equatable<ByteBufferAllocator> {
 /**
  * 不带池化的ArrayByteBuffer分配器
  *
+ * @author yangfuping
  */
 public open class ArrayByteBufferAllocator <: ByteBufferAllocator {
     private let expandSupport: Bool
@@ -141,6 +143,7 @@ public open class ArrayByteBufferAllocator <: ByteBufferAllocator {
 /**
  * 池化的ArrayByteBuffer分配器
  *
+ * @author yangfuping
  */
 public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
     static let DEFAULT_POOLED_BUFFER_CAPACITY = 8192

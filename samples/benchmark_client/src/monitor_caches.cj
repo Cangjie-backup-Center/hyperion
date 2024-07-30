@@ -21,6 +21,12 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
+
+/**
+ * Monitor缓存
+ * 
+ * @author yangfuping
+ */
 public class MonitorCaches {
     // 使用ThreadLocal缓存Monitor
     private static let monitor = ThreadLocal<Monitor>()

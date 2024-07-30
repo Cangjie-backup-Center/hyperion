@@ -23,12 +23,10 @@
 
 package hyperion.transport
 
-from std import math.MathExtension
-import hyperion.buffer.ByteBuffer
-import hyperion.logadapter.LogLevel
-
 /**
  * 封装为带长度的报文
+ *
+ * @author yangfuping
  */
 public class LengthBasedFrameEncoder <: TypedMarshallerEncoder<ByteBuffer> {
     private let lengthFieldSizeVal: Int64
@@ -118,6 +116,8 @@ public class LengthBasedFrameEncoder <: TypedMarshallerEncoder<ByteBuffer> {
 
 /**
  * 拆解带长度的报文
+ *
+ * @author yangfuping
  */
 public class LengthBasedFrameDecoder <: TypedUnmarsahllerDecoder<ByteBuffer> & MessageCompletedHandler {
     private let lengthFieldSizeVal: Int64
@@ -207,6 +207,10 @@ public class LengthBasedFrameDecoder <: TypedUnmarsahllerDecoder<ByteBuffer> & M
     }
 }
 
+/**
+ *
+ * @author yangfuping
+ */
 public class LengthBasedFrameCodec <: ProtocolCodecFilter {
     public init(encoder: LengthBasedFrameEncoder, decoder: LengthBasedFrameDecoder) {
         super(encoder, decoder)

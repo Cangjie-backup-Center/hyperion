@@ -23,6 +23,11 @@
 
 package hyperion.objectpool
 
+/**
+ * 对象池中的相关操作，打印日志使用
+ *
+ * @author yangfuping
+ */
 public class PoolActions {
     static let CREATE_ACTION = "Create"
 

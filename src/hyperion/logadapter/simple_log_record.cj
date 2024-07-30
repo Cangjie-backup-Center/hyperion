@@ -25,6 +25,8 @@ package hyperion.logadapter
 
 /**
  * 日志记录
+ *
+ * @author yangfuping
  */
 public open class SimpleLogRecord {
     protected let name: String

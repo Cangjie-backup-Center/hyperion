@@ -23,9 +23,11 @@
 
 package hyperion.objectpool
 
-from std import time.DateTime
-from std import time.{Duration, DurationExtension}
-
+/**
+ * 存储对象的容器
+ * 
+ * @author yangfuping
+ */
 public open class PooledObject<T> <: Expirable & Hashable & Equatable<PooledObject<T>> where T <: Hashable & Equatable<T> {
     protected let id: Int64
 

@@ -21,20 +21,14 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import sync.sleep
-from std import time.{Duration, DurationExtension}
-from std import random.Random
-from std import sync.AtomicInt64
-from std import sync.AtomicBool
-from std import sync.ReentrantMutex
-from hyperion import hyperion.logadapter.*
-from hyperion import hyperion.objectpool.*
-from hyperion import hyperion.threadpool.*
-
 let random = Random(128)
 let printMutex = ReentrantMutex()
 let running = AtomicBool(true)
 
+/**
+ * 
+ * @author yangfuping
+ */
 main() {
     LoggerFactory.setLevel(LogLevel.DEBUG)
     let threadpool = ThreadPoolFactory.createThreadPool(0, 128, 4096, Duration.minute * 2)

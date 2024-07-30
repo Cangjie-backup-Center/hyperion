@@ -23,12 +23,10 @@
 
 package hyperion.transport
 
-from std import collection.LinkedList
-import hyperion.logadapter.LoggerFactory
-
 /**
  * 编码器
  *
+ * @author yangfuping
  */
 public interface ProtocolEncoder <: ToString {
     func supportEncode(message: Any): Bool
@@ -44,6 +42,7 @@ public interface ProtocolEncoder <: ToString {
  * 解码器
  *
  *
+ * @author yangfuping
  */
 public interface ProtocolDecoder <: ToString {
     func supportDecode(message: Any): Bool
@@ -58,6 +57,7 @@ public interface ProtocolDecoder <: ToString {
 /**
  * 编解码结果记录
  *
+ * @author yangfuping
  */
 public open class ProtocolCodecResult<T> {
     protected let messages = LinkedList<T>()
@@ -78,6 +78,7 @@ public open class ProtocolCodecResult<T> {
 /**
  * 编解码异常
  *
+ * @author yangfuping
  */
 public open class ProtocolCodecException <: TransportException {
     public init() {
@@ -95,6 +96,7 @@ public open class ProtocolCodecException <: TransportException {
 /**
  * 带泛型支持的编码器
  *
+ * @author yangfuping
  */
 public abstract class TypedProtocolEncoder<MARSHALLER, UNMARSHALLER> <: ProtocolEncoder {
     protected static let logger = LoggerFactory.getLogger("transport")
@@ -138,6 +140,7 @@ public abstract class TypedProtocolEncoder<MARSHALLER, UNMARSHALLER> <: Protocol
 /**
  * 带泛型支持的解码器
  *
+ * @author yangfuping
  */
 public abstract class TypedProtocolDecoder<UNMARSHALLER, MARSHALLER> <: ProtocolDecoder {
     protected static let logger = LoggerFactory.getLogger("transport")
@@ -181,6 +184,7 @@ public abstract class TypedProtocolDecoder<UNMARSHALLER, MARSHALLER> <: Protocol
 /**
  * 带泛型支持的编码器
  *
+ * @author yangfuping
  */
 public abstract class TypedMarshallerEncoder<MARSHALLER> <: ProtocolEncoder {
     protected static let logger = LoggerFactory.getLogger("transport")
@@ -220,6 +224,7 @@ public abstract class TypedMarshallerEncoder<MARSHALLER> <: ProtocolEncoder {
 /**
  * 带泛型支持的解码器
  *
+ * @author yangfuping
  */
 public abstract class TypedUnmarsahllerDecoder<UNMARSHALLER> <: ProtocolDecoder {
     protected static let logger = LoggerFactory.getLogger("transport")
@@ -260,6 +265,7 @@ public abstract class TypedUnmarsahllerDecoder<UNMARSHALLER> <: ProtocolDecoder 
  * 编解码处理器
  *
  *
+ * @author yangfuping
  */
 public open class ProtocolCodecFilter <: SingularMessageIoFilter {
     private let encoder: ProtocolEncoder

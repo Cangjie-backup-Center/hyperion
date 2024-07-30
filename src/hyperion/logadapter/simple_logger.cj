@@ -23,13 +23,11 @@
 
 package hyperion.logadapter
 
-from std import format.Formatter
-from std import console.Console
-from std import io.OutputStream
-from std import io.StringWriter
 
 /**
  * 打印日志到控制台
+ *
+ * @author yangfuping
  */
 public class SimpleLogger <: Logger {
     private let name: String

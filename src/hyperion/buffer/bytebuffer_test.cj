@@ -23,14 +23,15 @@
 
 package hyperion.buffer
 
-from std import math.*
-from std import unittest.*
 from std import unittest.testmacro.*
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
 
+/**
+ * ByteBuffer单元测试
+ *
+ * @author yangfuping
+ */
 @Test
-public class ByteBufferTest {
+public open class ByteBufferTest {
     protected static let logger = LoggerFactory.getLogger("transport")
 
     static func allocateByteBuffer(): ByteBuffer {

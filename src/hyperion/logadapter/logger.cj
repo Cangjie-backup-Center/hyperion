@@ -23,8 +23,11 @@
 
 package hyperion.logadapter
 
-from std import time.DateTime
-
+/**
+ * 日志级别
+ * 
+ * @author yangfuping
+ */
 public enum LogLevel {
     ALL | TRACE | DEBUG | INFO | WARN | ERROR | OFF
 
@@ -57,6 +60,13 @@ public enum LogLevel {
     }
 }
 
+/**
+ * Logger接口
+ *
+ * 支持打印异常的堆栈
+ *
+ * @author yangfuping
+ */
 public interface Logger {
     func isTraceEnabled(): Bool
 

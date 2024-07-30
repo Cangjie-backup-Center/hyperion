@@ -23,12 +23,11 @@
 
 package hyperion.logadapter
 
-from std import log.Logger as CJLogger
-from std import log.LogLevel as CJLogLevel
-from std import log.SimpleLogger as CJSimpleLogger
-
 /**
  * 将Logger委托给仓颉log.SimpleLogger的LoggerFactory
+ *
+ *
+ * @author yangfuping
  */
 public class CJLoggerFactory <: ILoggerFactory {
     public func getInstance(name: String): Logger {
@@ -40,6 +39,11 @@ public class CJLoggerFactory <: ILoggerFactory {
     }
 }
 
+/**
+ * 适配std模块中的log.Logger
+ * 
+ * @author yangfuping
+ */
 public class CJLoggerAdater <: Logger {
     private let delegate: CJSimpleLogger
 

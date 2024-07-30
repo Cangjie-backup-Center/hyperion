@@ -23,20 +23,11 @@
 
 package hyperion.objectpool
 
-from std import collection.ArrayList
-from std import collection.LinkedList
-from std import collection.concurrent.ConcurrentHashMap
-from std import sync.Monitor
-from std import sync.AtomicInt64
-from std import sync.AtomicBool
-from std import sync.AtomicOptionReference
-from std import time.DateTime
-from std import sync.sleep
-from std import time.{Duration, DurationExtension}
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
-
+/**
+ * 通用对象池实现
+ * 
+ * @author yangfuping
+ */
 public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatable<T> {
     protected static let logger = LoggerFactory.getLogger("objectpool")
 

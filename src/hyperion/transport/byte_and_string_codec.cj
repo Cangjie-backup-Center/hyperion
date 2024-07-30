@@ -23,10 +23,10 @@
 
 package hyperion.transport
 
-import hyperion.logadapter.LogLevel
-
 /**
  * 将String转换为ByteBuffer
+ *
+ * @author yangfuping
  */
 public class StringToByteMessageEncoder <: TypedMarshallerEncoder<String> {
     public func doEncode(context: IoFilterContext, session: Session, outMessage: String): Unit {
@@ -51,6 +51,8 @@ public class StringToByteMessageEncoder <: TypedMarshallerEncoder<String> {
 
 /**
  * 将ByteBuffer转换为String
+ *
+ * @author yangfuping
  */
 public class ByteToStringMessageDecoder <: TypedUnmarsahllerDecoder<ByteBuffer> {
     public func doDecode(context: IoFilterContext, session: Session, inMessage: ByteBuffer): Unit {
@@ -74,6 +76,10 @@ public class ByteToStringMessageDecoder <: TypedUnmarsahllerDecoder<ByteBuffer> 
     }
 }
 
+/**
+ *
+ * @author yangfuping
+ */
 public class ByteAndStringCodec <: ProtocolCodecFilter {
     public init() {
         super(StringToByteMessageEncoder(), ByteToStringMessageDecoder())

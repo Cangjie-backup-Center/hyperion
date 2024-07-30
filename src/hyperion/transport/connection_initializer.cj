@@ -23,6 +23,11 @@
 
 package hyperion.transport
 
+/**
+ * 初始化连接的回调接口
+ * 
+ * @author yangfuping
+ */
 public interface ConnectionInitializer {
     func initialize(session: Session): Unit
 }

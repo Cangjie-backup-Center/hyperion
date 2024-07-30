@@ -23,21 +23,15 @@
 
 package hyperion.transport
 
-from std import socket.SocketException
-from std import socket.SocketTimeoutException
-from std import time.DateTime
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
-import hyperion.buffer.ArrayByteBuffer
-import hyperion.buffer.ArrayByteBufferAllocator
-import hyperion.buffer.ByteBuffer
-import hyperion.buffer.ByteBufferAllocator
-import hyperion.buffer.PooledArrayByteBufferAllocator
-import hyperion.threadpool.Runnable
-
 /**
  * 事件处理器
+ *
+ * 读报文完成后，将读任务交给其他线程，继续解码报文和消息处理
+ * 因线程切换较频繁影响读报文效率，建议使用ReadEventLoopHandler
+ * 
+ * @see ReadEventLoopHandler
+ * @deprecated
+ * @author yangfuping
  */
 public abstract class EventLoopHandler <: Runnable {
     protected static let logger = LoggerFactory.getLogger("transport")
@@ -363,6 +357,8 @@ public abstract class EventLoopHandler <: Runnable {
 
 /**
  * 只处理入栈消息
+ *
+ * @author yangfuping
  */
 public class SimpleInboudEventLoopHandler <: EventLoopHandler {
     public init(threadPool: ThreadPool, allocator: ByteBufferAllocator, session: IoSession) {
@@ -380,6 +376,8 @@ public class SimpleInboudEventLoopHandler <: EventLoopHandler {
 
 /**
  * 处理入栈消息，并将处理结果出栈
+ *
+ * @author yangfuping
  */
 public open class SimpleInboudOutboundEventLoopHandler <: EventLoopHandler {
     public init(threadPool: ThreadPool, allocator: ByteBufferAllocator, session: IoSession) {

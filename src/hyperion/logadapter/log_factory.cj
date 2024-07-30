@@ -23,17 +23,19 @@
 
 package hyperion.logadapter
 
-from std import console.Console
-from std import io.OutputStream
-from std import io.StringWriter
-from std import collection.concurrent.ConcurrentHashMap
-from std import sync.AtomicOptionReference
-from std import sync.ReentrantMutex
-
+/**
+ * LoggerFactory接口
+ * @author yangfuping
+ */
 public interface ILoggerFactory {
     func getInstance(name: String): Logger
 }
 
+/**
+ * 默认的LoggerFactory实现
+ *
+ * @author yangfuping
+ */
 public class LoggerFactory {
     private static var level: LogLevel = LogLevel.INFO
 

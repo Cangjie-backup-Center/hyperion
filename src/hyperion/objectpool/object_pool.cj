@@ -25,6 +25,8 @@ package hyperion.objectpool
 
 /** 
  * 接口：对象池
+ *
+ * @author yangfuping
  */
 public interface ObjectPool<T> where T <: Hashable & Equatable<T> {
 

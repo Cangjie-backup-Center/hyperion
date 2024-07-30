@@ -23,12 +23,10 @@
 
 package hyperion.transport
 
-from std import collection.LinkedList
-from std import collection.concurrent.BlockingQueue
-
 /**
  * 记录IO处理过程中的异常和编解码结果
  *
+ * @author yangfuping
  */
 public class IoFilterContext {
     private var exception: ?Exception = None
@@ -115,7 +113,7 @@ public class IoFilterContext {
 /**
  * 入栈出栈消息加工
  *
- *
+ * @author yangfuping
  */
 public interface IoFilter <: ToString {
 
@@ -136,6 +134,8 @@ public interface IoFilter <: ToString {
 
 /**
  *  只处理单个入栈消息、单个出栈消息的IoFilter
+ *
+ * @author yangfuping
  */
 public abstract open class SingularMessageIoFilter <: IoFilter {
 
@@ -274,6 +274,11 @@ public abstract open class SingularMessageIoFilter <: IoFilter {
     public open func processOutboundException(context: IoFilterContext, session: Session, ex: Exception): Unit
 }
 
+/**
+ * 处理消息的IoFilter链表
+ *
+ * @author yangfuping
+ */
 public class IoFilterChain <: MessageCompletedHandler {
 
     /**

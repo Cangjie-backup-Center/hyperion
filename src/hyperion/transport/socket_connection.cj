@@ -23,21 +23,11 @@
 
 package hyperion.transport
 
-from std import io.InputStream
-from std import io.OutputStream
-from std import io.IOException
-from std import socket.SocketAddress
-from std import socket.StreamingSocket
-from std import socket.TcpSocket
-from std import socket.SocketException
-from std import socket.SocketTimeoutException
-from std import sync.AtomicInt64
-from std import sync.ReentrantMutex
-from std import collection.concurrent.BlockingQueue
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
-import hyperion.objectpool.ExpirableItem
-
+/**
+ * Socket连接的封装
+ *
+ * @author yangfuping
+ */
 public open class SocketConnection <: Connection {
     protected static let logger = LoggerFactory.getLogger("transport")
 

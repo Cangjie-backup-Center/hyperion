@@ -25,6 +25,8 @@ package hyperion.logadapter
 
 /**
  * 不记录日志的LoggerFactory实现
+ *
+ * @author yangfuping
  */
 public class NoOpLogFactory <: ILoggerFactory {
     public func getInstance(name: String): Logger {
@@ -34,6 +36,8 @@ public class NoOpLogFactory <: ILoggerFactory {
 
 /**
  * 不记录日志
+ *
+ * @author yangfuping
  */
 public class NoOpLogger <: Logger {
     public override func isTraceEnabled(): Bool {

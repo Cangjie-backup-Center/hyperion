@@ -1,7 +1,7 @@
 {
   "cjc_version": "0.45.2",
   "organization": "Beijing Baolande Software Corporation",
-  "name": "objectpool_idletime_example",
+  "name": "objectpool_idletime",
   "description": "ObjectPool idletime example",
   "version": "1.0.0",
   "requires": {},

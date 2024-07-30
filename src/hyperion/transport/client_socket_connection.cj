@@ -23,8 +23,11 @@
 
 package hyperion.transport
 
-from std import socket.StreamingSocket
-
+/**
+ * 客户端Socket连接封装，支持池化
+ *
+ * @author yangfuping
+ */
 public class ClientSocketConnection <: SocketConnection {
     private let connectionPool: ?ObjectPool<Connection>
 

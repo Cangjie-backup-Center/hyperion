@@ -23,8 +23,11 @@
 
 package hyperion.transport
 
-from std import time.{Duration, DurationExtension}
-
+/**
+ * Hyperion通信框架相关的配置项
+ * 
+ * @author yangfuping
+ */
 public open class TcpSocketOptions {
 
     //监听端口

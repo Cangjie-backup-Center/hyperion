@@ -23,8 +23,11 @@
 
 package hyperion.logadapter
 
-from std import sync.ReentrantMutex
-
+/**
+ * 支持委托的Logger实现
+ * 
+ * @author yangfuping
+ */
 public abstract class AbstractDelegateLogger <: Logger {
     public open func getDelegate(): Logger
 
@@ -113,6 +116,11 @@ public abstract class AbstractDelegateLogger <: Logger {
     }
 }
 
+/**
+ * 默认的支持委托的Logger实现
+ *
+ * @author yangfuping
+ */
 public open class DelegateLogger <: AbstractDelegateLogger {
     private let delegate: Logger
 
@@ -129,6 +137,8 @@ public open class DelegateLogger <: AbstractDelegateLogger {
  * 委托到工厂的Logger实现
  * 支持延迟初始化Logger，并且可以替换Logger的LoggerFactory。
  *
+ *
+ * @author yangfuping
  */
 public open class FactoryDelegateLogger <: AbstractDelegateLogger {
     private let name: String

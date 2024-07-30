@@ -23,6 +23,8 @@
 
 /**
  * 请求响应
+ * 
+ * @author yangfuping
  */
 public class EchoResponse <: ToString {
     private let messageId: Int64

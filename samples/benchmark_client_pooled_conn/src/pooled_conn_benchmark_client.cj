@@ -21,37 +21,6 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import argopt.ArgOpt
-from std import collection.LinkedList
-from std import collection.concurrent.BlockingQueue
-from std import convert.Parsable
-from std import format.Formatter
-from std import os.getArgs
-from std import runtime.GC
-from std import sync.sleep
-from std import sync.AtomicInt64
-from std import sync.Barrier
-from std import time.DateTime
-from std import time.Duration
-from std import time.DurationExtension
-from hyperion import hyperion.logadapter.*
-from hyperion import hyperion.buffer.ByteBuffer
-from hyperion import hyperion.transport.LengthBasedFrameCodec
-from hyperion import hyperion.transport.LengthBasedFrameEncoder
-from hyperion import hyperion.transport.LengthBasedFrameDecoder
-from hyperion import hyperion.transport.ProtocolCodecFilter
-from hyperion import hyperion.transport.ByteAndStringCodec
-from hyperion import hyperion.transport.ProtocolCodecFilter
-from hyperion import hyperion.transport.Session
-from hyperion import hyperion.transport.IoFilter
-from hyperion import hyperion.transport.IoFilterContext
-from hyperion import hyperion.transport.ClientEndpointConfig
-from hyperion import hyperion.transport.ClientTcpEndpoint
-from hyperion import hyperion.transport.SingularMessageIoFilter
-from hyperion import hyperion.threadpool.ThreadPoolConfig
-from hyperion import hyperion.threadpool.ThreadPoolFactory
-from hyperion import hyperion.threadpool.ThreadPool
-
 let DEFAULT_HOST = "127.0.0.1"
 let DEFAULT_PORT: UInt16 = 8090
 let DEFAULT_THRED_COUNT = 100
@@ -67,6 +36,10 @@ let MAX_CONNECTIONS = "--maxConnections"
 let LONG_ARG_LIST: Array<String> = Array<String>(
     ["host=", "port=", "threadCount=", "totalRequestCount=", "maxConnections="])
 
+/**
+ * 
+ * @author yangfuping
+ */
 main() {
     // LoggerFactory.setLevel(LogLevel.TRACE)
     println(

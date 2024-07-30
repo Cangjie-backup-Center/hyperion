@@ -23,6 +23,11 @@
 
 package hyperion.transport
 
+/**
+ * 记录消息报文的读取状态
+ * 
+ * @author yangfuping
+ */
 public class MessageCompletedStatus {
     private var completedVal: Bool = false
 
@@ -47,6 +52,11 @@ public class MessageCompletedStatus {
     }
 }
 
+/**
+ * 检查消息报文是否读取完成的处理器
+ * 
+ * @author yangfuping
+ */
 public interface MessageCompletedHandler {
 
     /**

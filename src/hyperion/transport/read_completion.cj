@@ -23,12 +23,12 @@
 
 package hyperion.transport
 
-from std import collection.HashMap
-
 /**
  * 记录ReadCompletionListener的处理结果。
  *
- * 非线程安全。需要多线程同时操作的属性应记录到Session中。
+ * 非线程安全。需要多线程同时操作的属性应记录到Session中
+ * 
+ * @author yangfuping
  */
 public class ReadCompletion {
     private let attributes = HashMap<String, Any>()

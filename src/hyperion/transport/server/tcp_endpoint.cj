@@ -23,30 +23,10 @@
 
 package hyperion.transport.server
 
-from std import io.IOException
-from std import socket.ServerSocket
-from std import socket.SocketAddress
-from std import socket.SocketException
-from std import socket.SocketTimeoutException
-from std import socket.TcpServerSocket
-from std import socket.TcpSocket
-from std import time.{Duration, DurationExtension}
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
-import hyperion.buffer.ArrayByteBufferAllocator
-import hyperion.buffer.PooledArrayByteBufferAllocator
-import hyperion.threadpool.ThreadPool
-import hyperion.threadpool.Runnable
-import hyperion.transport.AbstractEndPoint
-import hyperion.transport.ConnectionInitializer
-import hyperion.transport.DefaultIoSession
-import hyperion.transport.IoFilterChain
-import hyperion.transport.SimpleInboudOutboundEventLoopHandler
-import hyperion.transport.StickyReadInboudOutboundHandler
-import hyperion.transport.SocketConnection
-import hyperion.transport.TcpSocketOptions
-
+/**
+ *
+ * @author yangfuping
+ */
 public open class EndpointConfig <: TcpSocketOptions {
     //监听地址
     private var addressVal: String = "0.0.0.0"
@@ -109,6 +89,10 @@ public open class EndpointConfig <: TcpSocketOptions {
     }
 }
 
+/**
+ *
+ * @author yangfuping
+ */
 public open class TcpEndpoint <: AbstractEndPoint & Runnable {
     private static let logger = LoggerFactory.getLogger("transport")
 

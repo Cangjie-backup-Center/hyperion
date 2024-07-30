@@ -23,14 +23,11 @@
 
 package hyperion.transport
 
-from std import socket.SocketAddress
-from std import socket.TcpSocket
-from std import time.Duration
-from std import time.DurationExtension
-import hyperion.objectpool.PooledObject
-import hyperion.objectpool.PoolException
-import hyperion.objectpool.PooledObjectFactory
-
+/**
+ * 创建ClientSocketConnection的工厂
+ * 
+ * @author yangfuping
+ */
 public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
     private let socketOptions: ClientEndpointConfig
 
@@ -85,10 +82,20 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
             conn.config(socketOptions)
 
             let session = DefaultIoSession(conn, ioFilterChain)
-            let handler = SimpleInboudEventLoopHandler(threadPool, ioFilterChain.getBufferAllocator(), session)
-            handler.setSliceExceedBuffer(socketOptions.sliceExceedBuffer)
-            handler.setMaxMessageSizeInBytes(socketOptions.maxMessageSizeInBytes)
-            threadPool.addTask(handler)
+            if (socketOptions.stickyRead) {
+                let handler = StickyReadInboudHandler(threadPool, ioFilterChain.getBufferAllocator(), session)
+                handler.setMaxMessageSizeInBytes(socketOptions.maxMessageSizeInBytes)
+                handler.setExecOnReadThread(socketOptions.execOnReadThread)
+                spawn {
+                    Thread.currentThread.name = "ReadLoop-${conn.simpleName()}"
+                    handler.run()
+                }
+            } else {
+                let handler = SimpleInboudEventLoopHandler(threadPool, ioFilterChain.getBufferAllocator(), session)
+                handler.setSliceExceedBuffer(socketOptions.sliceExceedBuffer)
+                handler.setMaxMessageSizeInBytes(socketOptions.maxMessageSizeInBytes)
+                threadPool.addTask(handler)
+            }
 
             if (let Some(initializer) <- connInitializer) {
                 initializer.initialize(session)

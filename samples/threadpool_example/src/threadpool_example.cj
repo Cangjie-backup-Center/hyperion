@@ -21,14 +21,10 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import sync.sleep
-from std import time.{Duration, DurationExtension}
-from std import sync.ReentrantMutex
-from std import sync.AtomicBool
-from hyperion import hyperion.threadpool.Runnable
-from hyperion import hyperion.threadpool.ThreadPoolFactory
-from hyperion import hyperion.logadapter.*
-
+/**
+ * 
+ * @author yangfuping
+ */
 main() {
     LoggerFactory.setLevel(LogLevel.TRACE)
     let threadpool = ThreadPoolFactory.createThreadPool(0, 128, 4096, Duration.minute * 2)

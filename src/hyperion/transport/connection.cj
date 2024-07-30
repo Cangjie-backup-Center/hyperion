@@ -23,11 +23,11 @@
 
 package hyperion.transport
 
-import hyperion.buffer.ByteBuffer
-import hyperion.objectpool.Expirable
-from std import io.InputStream
-from std import io.OutputStream
-
+/**
+ * 连接支持的操作
+ * 
+ * @author yangfuping
+ */
 public interface Connection <: Resource & Expirable & Equatable<Connection> & Hashable & ToString {
     func addListener(listener: ConnectionLister): Unit
 
@@ -92,6 +92,11 @@ public interface Connection <: Resource & Expirable & Equatable<Connection> & Ha
     func simpleName(): String
 }
 
+/**
+ * 连接上的监听器
+ *
+ * @author yangfuping
+ */
 public interface ConnectionLister {
     func onClose(): Unit
 }

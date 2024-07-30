@@ -21,30 +21,6 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import argopt.ArgOpt
-from std import collection.LinkedList
-from std import convert.Parsable
-from std import os.getArgs
-from std import time.Duration
-from std import time.DurationExtension
-from std import sync.sleep
-from hyperion import hyperion.logadapter.*
-from hyperion import hyperion.buffer.ByteBuffer
-from hyperion import hyperion.transport.LengthBasedFrameCodec
-from hyperion import hyperion.transport.LengthBasedFrameEncoder
-from hyperion import hyperion.transport.LengthBasedFrameDecoder
-from hyperion import hyperion.transport.ProtocolCodecFilter
-from hyperion import hyperion.transport.ByteAndStringCodec
-from hyperion import hyperion.transport.ProtocolCodecFilter
-from hyperion import hyperion.transport.Session
-from hyperion import hyperion.transport.IoFilter
-from hyperion import hyperion.transport.IoFilterContext
-from hyperion import hyperion.transport.SingularMessageIoFilter
-from hyperion import hyperion.transport.server.EndpointConfig
-from hyperion import hyperion.transport.server.TcpEndpoint
-from hyperion import hyperion.threadpool.ThreadPoolConfig
-from hyperion import hyperion.threadpool.ThreadPoolFactory
-from hyperion import hyperion.threadpool.ThreadPool
 
 let DEFAULT_HOST = "0.0.0.0"
 let DEFAULT_PORT: UInt16 = 8090
@@ -52,6 +28,10 @@ let HOST_ARG = "--host"
 let PORT_ARG = "--port"
 let LONG_ARG_LIST: Array<String> = Array<String>(["host=", "port="])
 
+/**
+ * 
+ * @author yangfuping
+ */
 main() {
     // LoggerFactory.setLevel(LogLevel.TRACE)
     println("Usage: benchmark_server/build/release/bin/main --host=0.0.0.0 --port=8090")

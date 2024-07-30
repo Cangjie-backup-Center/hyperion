@@ -26,6 +26,7 @@ package hyperion.threadpool
 /**
  * 线程栈中执行任务的工作线程
  *
+ * @author yangfuping
  */
 public class TaskExecutor <: Runnable {
     private let workQueue: ThreadPool

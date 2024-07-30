@@ -23,8 +23,11 @@
 
 package hyperion.objectpool
 
-from std import time.DateTime
-
+/**
+ * 支持过期的接口
+ * 
+ * @author yangfuping
+ */
 public interface Expirable {
 
     /**
@@ -53,6 +56,11 @@ public interface Expirable {
     func isExpired(): Bool
 }
 
+/**
+ * 支持过期的对象
+ * 
+ * @author yangfuping
+ */
 public class ExpirableItem <: Expirable {
     private var idleTimeoutVal: ?Duration = None
 

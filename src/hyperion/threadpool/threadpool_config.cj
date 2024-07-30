@@ -26,6 +26,7 @@ package hyperion.threadpool
 /**
  * 线程池配置Bean
  *
+ * @author yangfuping
  */
 public open class ThreadPoolConfig {
     //线程池名称

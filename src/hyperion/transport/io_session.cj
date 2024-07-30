@@ -23,16 +23,10 @@
 
 package hyperion.transport
 
-from std import collection.concurrent.BlockingQueue
-from std import collection.concurrent.ConcurrentHashMap
-from std import sync.AtomicBool
-from std import sync.ReentrantMutex
-from std import sync.AtomicOptionReference
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
-
 /**
  * 会话接口，支持写消息
+ *
+ * @author yangfuping
  */
 public interface Session <: Resource {
     prop connection: Connection
@@ -84,6 +78,8 @@ public interface Session <: Resource {
 
 /**
  * 会话接口，支持写消息，也支持读取消息
+ *
+ * @author yangfuping
  */
 public interface IoSession <: Session {
 
@@ -113,6 +109,12 @@ public interface IoSession <: Session {
     func onConnectionReadException(ex: Exception): Unit
 }
 
+
+/**
+ * 默认的Session实现
+ * 
+ * @author yangfuping
+ */
 public open class DefaultSession <: Session {
     private let connectionVal: Connection
 
@@ -310,6 +312,11 @@ public open class DefaultSession <: Session {
     }
 }
 
+/**
+ * 默认的IoSession实现
+ * 
+ * @author yangfuping
+ */
 public open class DefaultIoSession <: DefaultSession & IoSession {
     private let messages = BlockingQueue<Any>()
 

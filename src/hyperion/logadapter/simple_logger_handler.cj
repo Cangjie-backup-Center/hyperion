@@ -23,16 +23,11 @@
 
 package hyperion.logadapter
 
-from std import collection.concurrent.ArrayBlockingQueue
-from std import time.{Duration, DurationExtension}
-from std import collection.ArrayList
-from std import sync.AtomicBool
-from std import sync.AtomicReference
-from std import sync.AtomicOptionReference
-from std import sync.ReentrantMutex
 
 /**
  * 打印日志的Handler
+ *
+ * @author yangfuping
  */
 public interface SimpleLoggerHandler {
     func publish(logRecord: SimpleLogRecord): Unit
@@ -40,6 +35,8 @@ public interface SimpleLoggerHandler {
 
 /**
  * 打印日志到输出流的Handler
+ *
+ * @author yangfuping
  */
 public interface StreamLoggerHandler <: SimpleLoggerHandler {
     /**
@@ -50,6 +47,8 @@ public interface StreamLoggerHandler <: SimpleLoggerHandler {
 
 /**
  * 使用输出流打印日志，内部会启动一个线程打印日志
+ *
+ * @author yangfuping
  */
 public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
     private let pendingLogRecords = ArrayBlockingQueue<SimpleLogRecord>(8192)
@@ -150,6 +149,8 @@ public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
 
 /**
  * 打印日志的线程
+ *
+ * @author yangfuping
  */
 class LoggerPublisherThread {
     private let handler: SimpleStreamLoggerHandler

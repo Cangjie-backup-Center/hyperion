@@ -25,6 +25,8 @@ package hyperion.objectpool
 
 /*
  * 对象池配置
+ *
+ * @author yangfuping
  */
 public open class PoolConfig {
     private var minActiveSizeVal: Int64 = 0

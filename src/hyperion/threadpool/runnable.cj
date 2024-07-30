@@ -26,6 +26,7 @@ package hyperion.threadpool
 /**
  * 可执行任务
  *
+ * @author yangfuping
  */
 public interface Runnable {
 

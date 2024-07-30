@@ -25,6 +25,8 @@ package hyperion.buffer
 
 /**
  * 空的ByteBuffer实现
+ *
+ * @author yangfuping
  */
 public class EmptyByteBuffer <: ByteBuffer {
     protected init() {

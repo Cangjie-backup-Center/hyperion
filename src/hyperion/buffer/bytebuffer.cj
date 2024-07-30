@@ -23,15 +23,10 @@
 
 package hyperion.buffer
 
-from std import math.max
-from std import math.min
-from std import math.MathExtension
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LogLevel
-
 /**
  * 字节类型相关操作的接口
+ *
+ * @author yangfuping
  */
 public interface ByteOperation {
     func getByte(): Byte

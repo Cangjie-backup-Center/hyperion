@@ -21,10 +21,10 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import convert.Parsable
-from std import collection.concurrent.ConcurrentHashMap
-from hyperion import hyperion.transport.Connection
-
+/**
+ * 
+ * @author yangfuping
+ */
 public class EchoRequestHandler <: SingularMessageIoFilter {
 
     // 每个连接一个接收响应的Map

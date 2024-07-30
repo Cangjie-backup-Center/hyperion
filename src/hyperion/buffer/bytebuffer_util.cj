@@ -23,6 +23,11 @@
 
 package hyperion.buffer
 
+/**
+ *  检查是否越界
+ * 
+ * @author yangfuping
+ */
 public func checkBounds(dst: Array<Byte>, startPos: Int64, length: Int64) {
     if (startPos < 0) {
         throw IllegalArgumentException("Negative array start positon ${startPos}")
@@ -38,6 +43,11 @@ public func checkBounds(dst: Array<Byte>, startPos: Int64, length: Int64) {
     }
 }
 
+/**
+ * 检查ByteBuffer的构造函数的参数释放合法
+ * 
+ * @author yangfuping
+ */
 public func checkBufferInitParams(
     position!: Int64,
     limit!: Int64,
@@ -69,6 +79,11 @@ public func checkBufferInitParams(
     }
 }
 
+/**
+ * 获取最大容量
+ *
+ * @author yangfuping
+ */
 public func getMaxCapacity(capacity: Int64, expandSupport: Bool): Int64 {
     if (!expandSupport) {
         return capacity

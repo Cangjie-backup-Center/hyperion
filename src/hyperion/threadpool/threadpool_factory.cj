@@ -23,6 +23,11 @@
 
 package hyperion.threadpool
 
+/**
+ * 线程池工厂
+ *
+ * @author yangfuping
+ */
 public open class ThreadPoolFactory {
 
     /**

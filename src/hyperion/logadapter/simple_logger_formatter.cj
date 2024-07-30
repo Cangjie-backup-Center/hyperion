@@ -23,15 +23,20 @@
 
 package hyperion.logadapter
 
-from std import sync.AtomicInt64
-
 /**
  * 格式化日志
+ *
+ * @author yangfuping
  */
 public interface SimpleLogFormatter {
     func format(record: SimpleLogRecord): String
 }
 
+/**
+ * 默认的SimpleLogFormatter实现
+ *
+ * @author yangfuping
+ */
 public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
     private static let RECORD_BEGIN_MARKER = "####|"
     private static let RECORD_END_MARKER = "|####"

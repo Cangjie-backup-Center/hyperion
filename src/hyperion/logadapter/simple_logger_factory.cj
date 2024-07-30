@@ -25,6 +25,9 @@ package hyperion.logadapter
 
 /**
  * 默认的日志工厂实现
+ *
+ *
+ * @author yangfuping
  */
 public class SimpleLoggerFactory <: ILoggerFactory {
     private static var logFormatter = DefaultSimpleLogFormatter()

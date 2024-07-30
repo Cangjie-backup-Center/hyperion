@@ -23,8 +23,10 @@
 
 package hyperion.objectpool
 
-import hyperion.logadapter.CauseEmbedded
-
+/**
+ *
+ * @author yangfuping
+ */
 public open class PoolException <: Exception & CauseEmbedded {
     private var cause: ?Exception = None<Exception>
 
@@ -42,12 +44,20 @@ public open class PoolException <: Exception & CauseEmbedded {
     }
 }
 
+/**
+ *
+ * @author yangfuping
+ */
 public open class NoSuchElementException <: PoolException {
     public init(message: String) {
         super(message)
     }
 }
 
+/**
+ *
+ * @author yangfuping
+ */
 public open class CreateElementException <: PoolException {
     public init(message: String) {
         super(message)

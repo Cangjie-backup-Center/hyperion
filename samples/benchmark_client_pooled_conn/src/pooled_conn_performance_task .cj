@@ -21,8 +21,11 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import sync.AtomicBool
-
+/**
+ * 压测任务封装
+ * 
+ * @author yangfuping
+ */
 public class PooledConnPerformanceTask {
     let tcpEndpoint: ClientTcpEndpoint
 
