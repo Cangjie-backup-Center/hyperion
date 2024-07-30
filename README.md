@@ -218,7 +218,7 @@ public class EchoService {
 
 #### 3.3.3 实现编解码和调用服务的IoFilter
 编写一个IoFilter，将入栈消息交给EchoService处理：
-```
+```cangjie
 public class EchoHanlder <: SingularMessageIoFilter {
     private let service = EchoService()
 
@@ -263,7 +263,7 @@ public class EchoHanlder <: SingularMessageIoFilter {
 
 #### 3.3.4 编写TCP服务端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
-```
+```cangjie
     let config = EndpointConfig()
     config.address = "127.0.0.1"
     config.port = 8090
@@ -300,7 +300,7 @@ public class EchoHanlder <: SingularMessageIoFilter {
 | n字节 | 使用utf8编码的字符串的Byte数组|
 
 #### 3.4.2 实现接收响应消息的类
-```
+```cangjie
 public class EchoResponse {
     private var exception: ?Exception = None
 
@@ -334,7 +334,7 @@ public class EchoResponse {
 
 #### 3.4.3 实现编解码和调用服务的IoFilter
 编写一个IoFilter，将收取到的消息放入队列中，以便后续获取使用：
-```
+```cangjie
 public class ClientHandler <: SingularMessageIoFilter {
     private let messages = BlockingQueue<EchoResponse>()
 
@@ -401,7 +401,7 @@ public class ClientHandler <: SingularMessageIoFilter {
 
 #### 3.4.4 编写TCP客户端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
-```
+```cangjie
     let config = ClientEndpointConfig()
     config.host = "127.0.0.1"
     config.port = 8090
