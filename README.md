@@ -206,7 +206,7 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 
 #### 3.3.2 服务定义
 编写一个回写字符串消息的服务：
-```
+```cangjie
 public class EchoService {
 
     public func processMessage(message: String) {
