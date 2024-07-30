@@ -21,12 +21,14 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import sync.sleep
-from std import time.{Duration, DurationExtension}
-from std import random.Random
-from std import sync.AtomicInt64
-from std import sync.AtomicBool
-from std import sync.ReentrantMutex
-from hyperion import hyperion.logadapter.*
-from hyperion import hyperion.objectpool.*
-from hyperion import hyperion.threadpool.*
+package objectpool_example
+
+internal import std.sync.sleep
+internal import std.time.{Duration, DurationExtension}
+internal import std.random.Random
+internal import std.sync.AtomicInt64
+internal import std.sync.AtomicBool
+internal import std.sync.ReentrantMutex
+internal import hyperion.logadapter.*
+internal import hyperion.objectpool.*
+internal import hyperion.threadpool.*

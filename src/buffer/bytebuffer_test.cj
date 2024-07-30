@@ -23,7 +23,7 @@
 
 package hyperion.buffer
 
-from std import unittest.testmacro.*
+import std.unittest.testmacro.*
 
 /**
  * ByteBuffer单元测试

@@ -21,10 +21,12 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import sync.sleep
-from std import time.{Duration, DurationExtension}
-from std import sync.ReentrantMutex
-from std import sync.AtomicBool
-from hyperion import hyperion.threadpool.Runnable
-from hyperion import hyperion.threadpool.ThreadPoolFactory
-from hyperion import hyperion.logadapter.*
+package threadpool_idletime
+
+internal import std.sync.sleep
+internal import std.time.{Duration, DurationExtension}
+internal import std.sync.ReentrantMutex
+internal import std.sync.AtomicBool
+internal import hyperion.threadpool.Runnable
+internal import hyperion.threadpool.ThreadPoolFactory
+internal import hyperion.logadapter.*

@@ -21,6 +21,7 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
+package benchmark_server
 
 let DEFAULT_HOST = "0.0.0.0"
 let DEFAULT_PORT: UInt16 = 8090

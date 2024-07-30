@@ -21,6 +21,8 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
+package benchmark_client_pooled_conn
+
 /**
  * 
  * @author yangfuping

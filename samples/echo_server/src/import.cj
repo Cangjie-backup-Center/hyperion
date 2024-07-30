@@ -21,23 +21,25 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-from std import collection.LinkedList
-from std import time.Duration
-from std import time.DurationExtension
-from std import sync.sleep
-from hyperion import hyperion.buffer.ByteBuffer
-from hyperion import hyperion.transport.LengthBasedFrameCodec
-from hyperion import hyperion.transport.LengthBasedFrameEncoder
-from hyperion import hyperion.transport.LengthBasedFrameDecoder
-from hyperion import hyperion.transport.ProtocolCodecFilter
-from hyperion import hyperion.transport.ByteAndStringCodec
-from hyperion import hyperion.transport.ProtocolCodecFilter
-from hyperion import hyperion.transport.Session
-from hyperion import hyperion.transport.IoFilter
-from hyperion import hyperion.transport.IoFilterContext
-from hyperion import hyperion.transport.SingularMessageIoFilter
-from hyperion import hyperion.transport.server.EndpointConfig
-from hyperion import hyperion.transport.server.TcpEndpoint
-from hyperion import hyperion.threadpool.ThreadPoolConfig
-from hyperion import hyperion.threadpool.ThreadPoolFactory
-from hyperion import hyperion.threadpool.ThreadPool
+package echo_server
+
+internal import std.collection.LinkedList
+internal import std.time.Duration
+internal import std.time.DurationExtension
+internal import std.sync.sleep
+internal import hyperion.buffer.ByteBuffer
+internal import hyperion.transport.LengthBasedFrameCodec
+internal import hyperion.transport.LengthBasedFrameEncoder
+internal import hyperion.transport.LengthBasedFrameDecoder
+internal import hyperion.transport.ProtocolCodecFilter
+internal import hyperion.transport.ByteAndStringCodec
+internal import hyperion.transport.ProtocolCodecFilter
+internal import hyperion.transport.Session
+internal import hyperion.transport.IoFilter
+internal import hyperion.transport.IoFilterContext
+internal import hyperion.transport.SingularMessageIoFilter
+internal import hyperion.transport.server.EndpointConfig
+internal import hyperion.transport.server.TcpEndpoint
+internal import hyperion.threadpool.ThreadPoolConfig
+internal import hyperion.threadpool.ThreadPoolFactory
+internal import hyperion.threadpool.ThreadPool

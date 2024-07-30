@@ -21,6 +21,8 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
+package benchmark_client_pooled_conn
+
 let DEFAULT_HOST = "127.0.0.1"
 let DEFAULT_PORT: UInt16 = 8090
 let DEFAULT_THRED_COUNT = 100

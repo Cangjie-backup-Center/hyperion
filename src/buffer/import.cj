@@ -21,22 +21,17 @@
  * otherwise be required by Sections 4(a), 4(b) and 4(d) of the License.
  */
 
-package hyperion.logadapter
+package hyperion.buffer
 
-from std import collection.concurrent.ArrayBlockingQueue
-from std import collection.concurrent.ConcurrentHashMap
-from std import collection.ArrayList
-from std import console.Console
-from std import format.Formatter
-from std import log.Logger as CJLogger
-from std import log.LogLevel as CJLogLevel
-from std import log.SimpleLogger as CJSimpleLogger
-from std import io.OutputStream
-from std import io.StringWriter
-from std import sync.AtomicInt64
-from std import sync.AtomicBool
-from std import sync.AtomicOptionReference
-from std import sync.AtomicReference
-from std import sync.ReentrantMutex
-from std import time.DateTime
-from std import time.{Duration, DurationExtension}
+internal import std.collection.concurrent.ArrayBlockingQueue
+internal import std.math.*
+internal import std.math.max
+internal import std.math.min
+internal import std.math.MathExtension
+internal import std.sync.AtomicInt64
+internal import std.sync.AtomicInt64
+internal import std.time.DateTime
+internal import std.unittest.*
+internal import hyperion.logadapter.LogLevel
+internal import hyperion.logadapter.Logger
+internal import hyperion.logadapter.LoggerFactory

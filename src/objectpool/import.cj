@@ -23,24 +23,24 @@
 
 package hyperion.objectpool
 
-from std import collection.ArrayList
-from std import collection.LinkedList
-from std import collection.concurrent.ConcurrentHashMap
-from std import sync.sleep
-from std import sync.AtomicBool
-from std import sync.AtomicInt64
-from std import sync.AtomicOptionReference
-from std import time.DateTime
-from std import time.{Duration, DurationExtension}
-from std import sync.sleep
-from std import sync.AtomicBool
-from std import sync.AtomicInt64
-from std import sync.AtomicUInt64
-from std import sync.AtomicOptionReference
-from std import sync.Monitor
-from std import time.DateTime
-from std import time.{Duration, DurationExtension}
-import hyperion.logadapter.CauseEmbedded
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
+internal import std.collection.ArrayList
+internal import std.collection.LinkedList
+internal import std.collection.concurrent.ConcurrentHashMap
+internal import std.sync.sleep
+internal import std.sync.AtomicBool
+internal import std.sync.AtomicInt64
+internal import std.sync.AtomicOptionReference
+internal import std.time.DateTime
+internal import std.time.{Duration, DurationExtension}
+internal import std.sync.sleep
+internal import std.sync.AtomicBool
+internal import std.sync.AtomicInt64
+internal import std.sync.AtomicUInt64
+internal import std.sync.AtomicOptionReference
+internal import std.sync.Monitor
+internal import std.time.DateTime
+internal import std.time.{Duration, DurationExtension}
+internal import hyperion.logadapter.CauseEmbedded
+internal import hyperion.logadapter.Logger
+internal import hyperion.logadapter.LoggerFactory
+internal import hyperion.logadapter.LogLevel

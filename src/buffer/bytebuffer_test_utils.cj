@@ -23,7 +23,7 @@
 
 package hyperion.buffer
 
-from std import unittest.testmacro.*
+import std.unittest.testmacro.*
 
 /**
  * 辅助ByteBuffer单元测试的工具类
@@ -1442,7 +1442,7 @@ public class ByteBufferTestUtis {
         var i = 0
         let builder = StringBuilder(size)
         while (i < size) {
-            builder.append(Char(b'A' + UInt8(i % 26)))
+            builder.append(Rune(b'A' + UInt8(i % 26)))
             builder.append()
             i++
         }

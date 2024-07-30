@@ -23,14 +23,14 @@
 
 package hyperion.threadpool
 
-from std import collection.ArrayList
-from std import collection.concurrent.ArrayBlockingQueue
-from std import collection.concurrent.ConcurrentHashMap
-from std import time.Duration
-from std import time.DurationExtension
-from std import sync.AtomicInt64
-from std import sync.AtomicBool
-from std import sync.ReentrantMutex
-import hyperion.logadapter.Logger
-import hyperion.logadapter.LoggerFactory
-import hyperion.logadapter.LogLevel
+internal import std.collection.ArrayList
+internal import std.collection.concurrent.ArrayBlockingQueue
+internal import std.collection.concurrent.ConcurrentHashMap
+internal import std.time.Duration
+internal import std.time.DurationExtension
+internal import std.sync.AtomicInt64
+internal import std.sync.AtomicBool
+internal import std.sync.ReentrantMutex
+internal import hyperion.logadapter.Logger
+internal import hyperion.logadapter.LoggerFactory
+internal import hyperion.logadapter.LogLevel
