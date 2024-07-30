@@ -5,7 +5,7 @@
   cjc-version = "0.51.4"
   name = "hyperion"
   description = "Hyperion: A Tcp Transport Implementation"
-  version = "1.0.0"
+  version = "2.0.0"
   compile-option = ""
   link-option = ""
   output-type = "static"

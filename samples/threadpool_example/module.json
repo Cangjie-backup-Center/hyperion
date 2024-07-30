@@ -3,7 +3,7 @@
   "organization": "Beijing Baolande Software Corporation",
   "name": "threadpool_example",
   "description": "ThreadPool example",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "requires": {},
   "package_requires": {
     "package_option": {
