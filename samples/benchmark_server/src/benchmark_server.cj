@@ -62,7 +62,6 @@ main() {
     config.readTimeout = Duration.second * 60
     config.writeTimeout = Duration.second * 30
     config.reuseAddress = false
-    config.reusePort = true
     // 是否开启每个连接一个写线程
     config.asyncWrite = true
     // 是否开启每个连接一个专有的读线程
