@@ -38,7 +38,6 @@ main() {
     config.receiveBufferSize = 32768
     config.sendBufferSize = 32768
     config.reuseAddress = false
-    config.reusePort = true
 
     // 服务端使用的线程池
     let threadPool = ThreadPoolFactory.createThreadPool(3, 128, 4096, Duration.minute * 2)
