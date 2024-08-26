@@ -451,7 +451,7 @@ public open class SocketConnection <: Connection {
             throw IllegalArgumentException("Wrong start position: ${startPos}")
         }
 
-        if (startPos < 0) {
+        if (length < 0) {
             throw IllegalArgumentException("Wrong length: ${length}")
         }
 
@@ -519,7 +519,7 @@ public open class SocketConnection <: Connection {
             throw IllegalArgumentException("Wrong start position: ${startPos}")
         }
 
-        if (startPos < 0) {
+        if (length < 0) {
             throw IllegalArgumentException("Wrong length: ${length}")
         }
 
