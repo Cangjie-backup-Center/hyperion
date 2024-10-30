@@ -25,7 +25,7 @@ package hyperion.transport
 
 /**
  * 创建ClientSocketConnection的工厂
- * 
+ *
  * @author yangfuping
  */
 public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
@@ -67,7 +67,14 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
      * 创建Socket连接
      */
     private func createConnection(): Connection {
-        let address = SocketAddress(socketOptions.host, socketOptions.port)
+        if (let Some(address) <- SocketAddress.resolve(socketOptions.host, socketOptions.port)) {
+            return createConnection(address)
+        } else {
+            throw PoolException("Could not resolve address for ${socketOptions.host}")
+        }
+    }
+
+    private func createConnection(address: SocketAddress): Connection {
         try {
             let socket = TcpSocket(address)
             socket.connect(timeout: Duration.second * 5)
