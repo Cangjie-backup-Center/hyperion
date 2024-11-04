@@ -98,7 +98,7 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
             builder.append(LINE_SEPARATOR)
         }
 
-        if (let Some(causeEmbbed) <- exception as CauseEmbedded) {
+        if (let Some(causeEmbbed) <- (exception as CauseEmbedded)) {
             if (let Some(innerCause) <- causeEmbbed.getCause()) {
                 if (refEq(innerCause, exception)) {
                     return
@@ -139,7 +139,7 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
                 builder.append(LINE_SEPARATOR)
             }
 
-            if (let Some(causeEmbbed) <- cause as CauseEmbedded) {
+            if (let Some(causeEmbbed) <- (cause as CauseEmbedded)) {
                 if (let Some(innerCause) <- causeEmbbed.getCause()) {
                     if (refEq(innerCause, cause)) {
                         return

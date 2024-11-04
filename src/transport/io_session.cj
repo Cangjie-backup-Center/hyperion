@@ -216,14 +216,14 @@ public open class DefaultSession <: Session {
      * 写出单个ByteBuffer
      */
     private func writeOnConn(message: Any, promise!: ?WriteBeforePromise = None) {
-        if (let Some(buffer) <- message as ByteBuffer) {
+        if (let Some(buffer) <- (message as ByteBuffer)) {
             if (let Some(writePromise) <- promise) {
                 connectionVal.write(buffer.toArray(), writePromise)
             } else {
                 connectionVal.write(buffer.toArray())
             }
         } else {
-            if (let Some(toString) <- message as ToString) {
+            if (let Some(toString) <- (message as ToString)) {
                 throw TransportException("Only ByteBuffer is accept as final outbound message, ${toString}")
             } else {
                 throw TransportException("Only ByteBuffer is accept as final outbound message")
@@ -238,11 +238,11 @@ public open class DefaultSession <: Session {
         let results = Array<Array<Byte>>(messages.size, item: emptyArray)
         var index = 0
         for (message in messages) {
-            if (let Some(buffer) <- message as ByteBuffer) {
+            if (let Some(buffer) <- (message as ByteBuffer)) {
                 results[index] = buffer.toArray()
                 index++
             } else {
-                if (let Some(toString) <- message as ToString) {
+                if (let Some(toString) <- (message as ToString)) {
                     throw TransportException("Only ByteBuffer is accept as final outbound message, ${toString}")
                 } else {
                     throw TransportException("Only ByteBuffer is accept as final outbound message")

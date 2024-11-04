@@ -214,7 +214,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
     }
 
     private func stringiferPooledObject(pooledObj: PooledObject<T>): String {
-        if (let Some(toString) <- pooledObj.value as ToString) {
+        if (let Some(toString) <- (pooledObj.value as ToString)) {
             return toString.toString()
         } else {
             return "PooledObject, id: ${pooledObj.id}"
@@ -365,7 +365,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
             }
         } else {
             if (logger.isDebugEnabled()) {
-                if (let Some(toString) <- obj as ToString) {
+                if (let Some(toString) <- (obj as ToString)) {
                     logger.debug("Returned object ${toString} not belongs to this pool")
                 } else {
                     logger.debug("Returned object not belongs to this pool")
@@ -480,7 +480,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
 
     private func logPoolAction(pooledObj: PooledObject<T>, action: String) {
         if (logger.isLoggable(LogLevel.DEBUG)) {
-            if (let Some(toString) <- pooledObj.value as ToString) {
+            if (let Some(toString) <- (pooledObj.value as ToString)) {
                 logger.log(LogLevel.DEBUG, "${action} PooledObject ${toString}")
             } else {
                 logger.log(LogLevel.DEBUG, "${action} PooledObject, id: ${pooledObj.id}")
@@ -494,7 +494,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
 
     private func logPoolAction(pooledObj: PooledObject<T>, action: String, cause: String) {
         if (logger.isLoggable(LogLevel.DEBUG)) {
-            if (let Some(toString) <- pooledObj.value as ToString) {
+            if (let Some(toString) <- (pooledObj.value as ToString)) {
                 logger.log(
                     LogLevel.DEBUG,
                     "${action} PooledObject ${toString}, due to ${cause}"

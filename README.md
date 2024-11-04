@@ -226,7 +226,7 @@ public class EchoHanlder <: SingularMessageIoFilter {
      * 处理入栈消息
      */
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
-        if (let Some(text) <- inMessage as String) {
+        if (let Some(text) <- (inMessage as String)) {
             println("Received Message: ${text}")
             // 调用业务处理逻辑
             let result = service.processMessage(text)
@@ -356,7 +356,7 @@ public class ClientHandler <: SingularMessageIoFilter {
      */
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
         let echoResponse = EchoResponse()
-        if (let Some(text) <- inMessage as String) {
+        if (let Some(text) <- (inMessage as String)) {
             echoResponse.setMessage(text)
         } else {
             let exception = Exception("Only accept string message")
@@ -378,7 +378,7 @@ public class ClientHandler <: SingularMessageIoFilter {
      *  处理出栈消息
      */
     public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
-        if (let Some(text) <- outMessage as String) {
+        if (let Some(text) <- (outMessage as String)) {
             // 直接发给下个IoFilter处理
             context.offerMessage(text)
         } else {

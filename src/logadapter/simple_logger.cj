@@ -145,7 +145,7 @@ public class SimpleLogger <: Logger {
     }
 
     public func setOutput(outputstream: OutputStream): Unit {
-        if (let Some(streamHandler) <- handler as StreamLoggerHandler) {
+        if (let Some(streamHandler) <- (handler as StreamLoggerHandler)) {
             streamHandler.updateStream(outputstream)
         }
     }

@@ -405,7 +405,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
     private func logPoolAction(pooledObj: PooledObject<T>, action: String) {
         if (logger.isLoggable(LogLevel.DEBUG)) {
-            if (let Some(toString) <- pooledObj.value as ToString) {
+            if (let Some(toString) <- (pooledObj.value as ToString)) {
                 logger.log(LogLevel.DEBUG, "${action} PooledObject ${toString}")
             } else {
                 logger.log(LogLevel.DEBUG, "${action} PooledObject, id: ${pooledObj.id}")
@@ -419,7 +419,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
     private func logPoolAction(pooledObj: PooledObject<T>, action: String, cause: String) {
         if (logger.isLoggable(LogLevel.DEBUG)) {
-            if (let Some(toString) <- pooledObj.value as ToString) {
+            if (let Some(toString) <- (pooledObj.value as ToString)) {
                 logger.log(
                     LogLevel.DEBUG,
                     "${action} PooledObject ${toString}, due to ${cause}"

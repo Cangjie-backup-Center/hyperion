@@ -359,7 +359,7 @@ public class IoFilterChain <: MessageCompletedHandler {
 
         if (context.isExceptionCaughted()) {
             if (let Some(exception) <- context.getException()) {
-                if (let Some(transEx) <- exception as TransportException) {
+                if (let Some(transEx) <- (exception as TransportException)) {
                     throw transEx
                 }
 
@@ -389,7 +389,7 @@ public class IoFilterChain <: MessageCompletedHandler {
 
         if (context.isExceptionCaughted()) {
             if (let Some(exception) <- context.getException()) {
-                if (let Some(transEx) <- exception as TransportException) {
+                if (let Some(transEx) <- (exception as TransportException)) {
                     throw transEx
                 }
 

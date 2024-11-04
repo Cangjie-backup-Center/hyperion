@@ -222,7 +222,7 @@ public open class ClientTcpEndpoint <: AbstractEndPoint {
             return DefaultSession(conn, filterChain)
         } catch (ex: Exception) {
             logger.error(ex.message, ex)
-            if (let Some(transportEx) <- ex as TransportException) {
+            if (let Some(transportEx) <- (ex as TransportException)) {
                 throw transportEx
             }
 

@@ -164,7 +164,7 @@ public open class TcpEndpoint <: AbstractEndPoint & Runnable {
             if (let Some(endpoint) <- serverSocket) {
                 let socket = endpoint.accept(timeout: acceptTimeout)
 
-                if (let Some(tcpSocket) <- socket as TcpSocket) {
+                if (let Some(tcpSocket) <- (socket as TcpSocket)) {
                     SocketConnection.configSocketOptions(tcpSocket, endpointConfig)
                 }
 

@@ -108,7 +108,7 @@ public open class ArrayByteBufferAllocator <: ByteBufferAllocator {
     }
 
     public open operator func ==(other: ByteBufferAllocator): Bool {
-        if (let Some(buffer) <- other as ArrayByteBufferAllocator) {
+        if (let Some(buffer) <- (other as ArrayByteBufferAllocator)) {
             if (id != buffer.id) {
                 return false
             }
@@ -124,7 +124,7 @@ public open class ArrayByteBufferAllocator <: ByteBufferAllocator {
     }
 
     public open operator func !=(other: ByteBufferAllocator): Bool {
-        if (let Some(buffer) <- other as ArrayByteBufferAllocator) {
+        if (let Some(buffer) <- (other as ArrayByteBufferAllocator)) {
             if (id != buffer.id) {
                 return true
             }
@@ -240,7 +240,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
 
     public open func free(buffer: ?ByteBuffer): Unit {
         if (let Some(buffer) <- buffer) {
-            if (let Some(arryByteBuffer) <- buffer as ArrayByteBuffer) {
+            if (let Some(arryByteBuffer) <- (buffer as ArrayByteBuffer)) {
                 if (let Some(allocator) <- buffer.getAllocator()) {
                     if (allocator == this) {
                         arryByteBuffer.free()
@@ -252,7 +252,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
     }
 
     public operator func ==(other: ByteBufferAllocator): Bool {
-        if (let Some(buffer) <- other as PooledArrayByteBufferAllocator) {
+        if (let Some(buffer) <- (other as PooledArrayByteBufferAllocator)) {
             if (id != buffer.id) {
                 return false
             }
@@ -268,7 +268,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
     }
 
     public operator func !=(other: ByteBufferAllocator): Bool {
-        if (let Some(buffer) <- other as PooledArrayByteBufferAllocator) {
+        if (let Some(buffer) <- (other as PooledArrayByteBufferAllocator)) {
             if (id != buffer.id) {
                 return true
             }

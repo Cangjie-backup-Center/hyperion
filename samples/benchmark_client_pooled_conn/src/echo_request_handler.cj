@@ -36,7 +36,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
      * 处理入栈消息
      */
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
-        if (let Some(responseMessage) <- inMessage as String) {
+        if (let Some(responseMessage) <- (inMessage as String)) {
             let arrays = responseMessage.split(":")
             if (arrays.size == 2) {
                 let id = Int64.parse(arrays[0])
@@ -74,7 +74,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
      *  处理出栈消息
      */
     public func processOutboundMessage(context: IoFilterContext, session: Session, outMessage: Any): Unit {
-        if (let Some(echoRequest) <- outMessage as EchoRequest) {
+        if (let Some(echoRequest) <- (outMessage as EchoRequest)) {
             let writeMessage = echoRequest.getMessageId().toString() + ":" + echoRequest.getMessage()
             context.offerMessage(writeMessage)
 

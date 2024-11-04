@@ -119,8 +119,8 @@ public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
      * 判断新设置的OutputStream是否和当前OutputStream相同
      */
     private func checkStreamEquals(oldStream: OutputStream, newStream: OutputStream): Bool {
-        if (let Some(oldStream) <- oldStream as Object) {
-            if (let Some(newStream) <- newStream as Object) {
+        if (let Some(oldStream) <- (oldStream as Object)) {
+            if (let Some(newStream) <- (newStream as Object)) {
                 if (refEq(oldStream, newStream)) {
                     return true
                 }

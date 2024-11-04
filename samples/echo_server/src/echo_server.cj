@@ -77,7 +77,7 @@ public class EchoHanlder <: SingularMessageIoFilter {
      * 处理入栈消息
      */
     public func processInboundMessage(context: IoFilterContext, session: Session, inMessage: Any): Unit {
-        if (let Some(text) <- inMessage as String) {
+        if (let Some(text) <- (inMessage as String)) {
             println("Received Message: ${text}")
             // 调用业务处理逻辑
             let result = service.processMessage(text)

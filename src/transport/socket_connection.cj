@@ -685,7 +685,7 @@ public open class SocketConnection <: Connection {
     }
 
     public operator override func ==(other: Connection): Bool {
-        if (let Some(otherConn) <- other as SocketConnection) {
+        if (let Some(otherConn) <- (other as SocketConnection)) {
             if (id != otherConn.id) {
                 return false
             }
@@ -705,7 +705,7 @@ public open class SocketConnection <: Connection {
     }
 
     public operator override func !=(other: Connection): Bool {
-        if (let Some(otherConn) <- other as SocketConnection) {
+        if (let Some(otherConn) <- (other as SocketConnection)) {
             if (id != otherConn.id) {
                 return false
             }
