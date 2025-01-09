@@ -29,3 +29,11 @@
   "hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
   "hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
   "hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
+
+[target.x86_64-apple-darwin.bin-dependencies.package-option]
+  "hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
+  "hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
+  "hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
+  "hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
+  "hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
+  "hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
