@@ -1,12 +1,19 @@
 # Hyperion: 一个支持自定义编解码器的TCP通信框架
 
-## 特性
+<p align="center">
+<img alt="" src="./docs/images/build-pass-brightgreen.svg" style="display: inline-block;" />
+<img alt="" src="./docs/images/cjcov-NA-brightgreen.svg" style="display: inline-block;" />
+<img alt="" src="./docs/images/project-open-brightgreen.svg" style="display: inline-block;" />
+</p>
+
+## <img alt="" src="./docs/images/readme-icon-introduction.png" style="display: inline-block;" width=3%/> 1 介绍
+## 1.1 特性
 1. 支持自定义编解码器
 2. 高效的ByteBuffer实现，降低请求处理过程中数据拷贝
 3. 自带连接池支持，支持连接重建、连接空闲超时
 4. 易于扩展，可以积木式添加IoFilter处理入栈、出栈消息
 
-## 组件
+## 1.2 组件
 1. hyperion.buffer： 支持扩容的ByteBuffer实现
 2. hyperion.logadapter：支持打印异常堆栈的日志实现，可以适配第三方日志系统
 3. hyperion.objectpool：对象池实现
@@ -16,7 +23,7 @@
 Redis仓颉语言客户端SDK：[redis-sdk](https://gitcode.com/Cangjie-TPC/redis-sdk/)项目使用了该TCP框架，并实现了RESP2、RESP3协议的编解码。<br>
 ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 
-## 1. 编译和测试
+## 1.3 编译和测试
 工程目录结构<br>
 ```shell
 |---samples  使用Hyperion TCP框架的示例目录
@@ -25,7 +32,7 @@ ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 |---README.md
 ```
 
-### 1.1 编译步骤
+### 1.3.1 编译步骤
 清理工程，在工程根目录下运行：<br>
 `$> cjpm clean`
 
@@ -39,11 +46,11 @@ ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 `build/release/hyperion/hyperion.threadpool.cjo`<br>
 `build/release/hyperion/hyperion.transport.cjo`<br>
 
-### 1.2 单元测试
+### 1.3.2 单元测试
 在工程根目录下运行：<br>
 `$> cjpm test`
 
-### 1.3 运行示例程序
+### 1.3.3 运行示例程序
 编译服务端示例程序，在samples/echo_server目录下运行：<br>
 `$> cjpm build`
 
@@ -56,7 +63,7 @@ ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 启动服务端，在samples/echo_client目录下运行：<br>
 `$>./build/release/bin/main`
 
-## 2. 架构
+## <img alt="" src="./docs/images/readme-icon-framework.png" style="display: inline-block;" width=3%/> 2 架构
 
 ### 2.1 Hyperion TCP框架的架构
 Hyperion TCP框架的架构图如下：<br>
@@ -124,8 +131,7 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 #### LengthBasedFrameDecoder
 带长度的报文解码器
 
-
-## 3. 在工程中使用Hyperion TCP框架
+## <img alt="" src="./docs/images/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
 
 ### 3.1 导入Hyperion TCP框架的静态库
 在工程的module.json中引入Hyperion TCP框架的静态库：<br>
@@ -439,7 +445,8 @@ public class ClientHandler <: SingularMessageIoFilter {
     }
 ```
 
-## 4. 技术支持和建议
+## <img alt="" src="./docs/images/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 4 参与贡献
 
-hyperion项目由[北京宝兰德软件股份有限公司](https://www.bessystem.com)中间件团队实现并维护。 欢迎大家试用，并提供宝贵的意见和建议。<br>
-技术支持和意见反馈请提[Issue](https://gitcode.com/Cangjie-TPC/hyperion/issues)。<br>
+hyperion项目由[北京宝兰德软件股份有限公司](https://www.bessystem.com)中间件团队实现并维护。 技术支持和意见反馈请提[Issue](https://gitcode.com/Cangjie-TPC/hyperion/issues)。<br>
+本项目基于 [Apache License 2.0](./LICENSE)，欢迎给我们提交PR，欢迎参与任何形式的贡献。<br>
+本项目commiter：[@hapinwater](https://gitcode.com/hapinwater)
