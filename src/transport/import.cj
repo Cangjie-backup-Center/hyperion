@@ -32,18 +32,18 @@ internal import std.math.MathExtension
 internal import std.io.InputStream
 internal import std.io.IOException
 internal import std.io.OutputStream
-internal import std.socket.SocketAddress
-internal import std.socket.SocketException
-internal import std.socket.SocketTimeoutException
-internal import std.socket.StreamingSocket
-internal import std.socket.TcpSocket
+internal import std.net.IPSocketAddress
+internal import std.net.SocketAddress
+internal import std.net.SocketException
+internal import std.net.SocketTimeoutException
+internal import std.net.StreamingSocket
+internal import std.net.TcpSocket
 internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicOptionReference
 internal import std.sync.Monitor
 internal import std.sync.ReentrantMutex
 internal import std.time.DateTime
-internal import std.time.{Duration, DurationExtension}
 internal import hyperion.buffer.ArrayByteBuffer
 internal import hyperion.buffer.ArrayByteBufferAllocator
 internal import hyperion.buffer.ByteBuffer

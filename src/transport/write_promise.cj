@@ -58,7 +58,7 @@ public open class WriteBeforePromise {
             return
         }
 
-        getListeners().append(listener)
+        getListeners().addLast(listener)
     }
 
     private func getListeners(): LinkedList<WriteActionListener> {

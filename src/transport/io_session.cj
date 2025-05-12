@@ -199,7 +199,7 @@ public open class DefaultSession <: Session {
         let bufferList = filterChainVal.outbound(context, this, message)
         try {
             if (bufferList.size == 1) {
-                if (let Some(node) <- bufferList.firstNode()) {
+                if (let Some(node) <- bufferList.firstNode) {
                     writeOnConn(node.value, promise: context.getWritePromise())
                 } else {
                     throw TransportException("Empty outbound messages")
@@ -235,7 +235,7 @@ public open class DefaultSession <: Session {
      * 写出多个ByteBuffer
      */
     private func gatheringWriteOnConn(messages: LinkedList<Any>, promise!: ?WriteBeforePromise = None) {
-        let results = Array<Array<Byte>>(messages.size, item: emptyArray)
+        let results = Array<Array<Byte>>(messages.size, repeat: emptyArray)
         var index = 0
         for (message in messages) {
             if (let Some(buffer) <- (message as ByteBuffer)) {

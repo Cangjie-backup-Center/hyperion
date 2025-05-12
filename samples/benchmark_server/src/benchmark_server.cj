@@ -27,16 +27,15 @@ let DEFAULT_HOST = "0.0.0.0"
 let DEFAULT_PORT: UInt16 = 8090
 let HOST_ARG = "--host"
 let PORT_ARG = "--port"
-let LONG_ARG_LIST: Array<String> = Array<String>(["host=", "port="])
+let LONG_ARG_LIST: Array<String> = ["host=", "port="]
 
 /**
  * 
  * @author yangfuping
  */
-main() {
+main(args: Array<String>) {
     // LoggerFactory.setLevel(LogLevel.TRACE)
     println("Usage: benchmark_server/build/release/bin/main --host=0.0.0.0 --port=8090")
-    let args = getArgs()
     if (args.size > 0) {
         println("Command line args: ${args}")
     }

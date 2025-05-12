@@ -67,14 +67,11 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
      * 创建Socket连接
      */
     private func createConnection(): Connection {
-        if (let Some(address) <- SocketAddress.resolve(socketOptions.host, socketOptions.port)) {
-            return createConnection(address)
-        } else {
-            throw PoolException("Could not resolve address for ${socketOptions.host}")
-        }
+        let address = IPSocketAddress(socketOptions.host, socketOptions.port)
+        return createConnection(address)
     }
 
-    private func createConnection(address: SocketAddress): Connection {
+    private func createConnection(address: IPSocketAddress): Connection {
         try {
             let socket = TcpSocket(address)
             socket.connect(timeout: Duration.second * 5)

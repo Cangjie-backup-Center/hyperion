@@ -26,20 +26,16 @@ package hyperion.objectpool
 internal import std.collection.ArrayList
 internal import std.collection.LinkedList
 internal import std.collection.concurrent.ConcurrentHashMap
-internal import std.sync.sleep
 internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicOptionReference
 internal import std.time.DateTime
-internal import std.time.{Duration, DurationExtension}
-internal import std.sync.sleep
 internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicUInt64
 internal import std.sync.AtomicOptionReference
 internal import std.sync.Monitor
 internal import std.time.DateTime
-internal import std.time.{Duration, DurationExtension}
 internal import hyperion.logadapter.CauseEmbedded
 internal import hyperion.logadapter.Logger
 internal import hyperion.logadapter.LoggerFactory

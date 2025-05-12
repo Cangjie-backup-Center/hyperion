@@ -73,28 +73,28 @@ public class IoFilterContext {
     }
 
     public func offerMessage(out: Any) {
-        this.outMessages.append(out)
+        this.outMessages.addLast(out)
     }
 
     public func clearAndOfferMessage(out: Any) {
         this.outMessages.clear()
-        this.outMessages.append(out)
+        this.outMessages.addLast(out)
     }
 
     public func takeMessage(): ?Any {
-        return outMessages.popFirst()
+        return outMessages.removeFirst()
     }
 
     public func takeAllMessages(): LinkedList<Any> {
         let result = LinkedList<Any>()
         for (message in outMessages) {
-            result.append(message)
+            result.addLast(message)
         }
         return result
     }
 
     public func getMessage(): ?Any {
-        if (let Some(node) <- outMessages.firstNode()) {
+        if (let Some(node) <- outMessages.firstNode) {
             return node.value
         }
 
@@ -176,7 +176,7 @@ public abstract open class SingularMessageIoFilter <: IoFilter {
                 return
             }
 
-            if (let Some(node) <- inMessages.firstNode()) {
+            if (let Some(node) <- inMessages.firstNode) {
                 let inMessage = node.value
                 context.clearMessages()
                 try {
@@ -237,7 +237,7 @@ public abstract open class SingularMessageIoFilter <: IoFilter {
                 return
             }
 
-            if (let Some(node) <- outMessages.firstNode()) {
+            if (let Some(node) <- outMessages.firstNode) {
                 let outMessage = node.value
                 context.clearMessages()
 
@@ -293,8 +293,8 @@ public class IoFilterChain <: MessageCompletedHandler {
     private var bufferAllocator: ByteBufferAllocator = ArrayByteBufferAllocator(8192, false)
 
     public func addFilter(filter: IoFilter) {
-        filters.append(filter)
-        reverseFilters.prepend(filter)
+        filters.addLast(filter)
+        reverseFilters.addFirst(filter)
     }
 
     public func clearFilters() {

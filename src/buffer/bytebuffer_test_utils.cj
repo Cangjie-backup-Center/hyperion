@@ -954,7 +954,7 @@ public class ByteBufferTestUtis {
         @Expect(buffer.position() == position+size)
         @Expect(buffer.limit() == limit)
 
-        var retArr = Array<Byte>(size, item: 0)
+        var retArr = Array<Byte>(size, repeat: 0)
         getStringAtIndex(buffer, position, retArr, value)
 
         buffer.flip()
@@ -976,7 +976,7 @@ public class ByteBufferTestUtis {
         capacity = buffer.capacity()
         remaining = buffer.remaining()
 
-        var largeArr = Array<Byte>(size + 20, item: 0)
+        var largeArr = Array<Byte>(size + 20, repeat: 0)
         arr.copyTo(largeArr, 0, 20, arr.size)
         buffer.expandAndPut(largeArr, 20, arr.size)
         logger.log(LogLevel.INFO, "After Expand and put String value \"${value}\", ByteBuffer: ${buffer}")
@@ -986,7 +986,7 @@ public class ByteBufferTestUtis {
         @Expect(buffer.capacity() != capacity)
         @Expect(buffer.limit() != limit)
 
-        var largeRetArr = Array<Byte>(size + 20, item: 0)
+        var largeRetArr = Array<Byte>(size + 20, repeat: 0)
         getStringAtIndex(buffer, position, largeRetArr, 20, arr.size, value)
         buffer.flip()
         if (position != 0) {
@@ -1007,7 +1007,7 @@ public class ByteBufferTestUtis {
         capacity = buffer.capacity()
         remaining = buffer.remaining()
 
-        largeArr = Array<Byte>(size + 30, item: 0)
+        largeArr = Array<Byte>(size + 30, repeat: 0)
         arr.copyTo(largeArr, 0, 30, arr.size)
         buffer.expandAndPut(largeArr, 30, arr.size)
         logger.log(LogLevel.INFO, "After Expand and put String value \"${value}\", ByteBuffer: ${buffer}")
@@ -1017,7 +1017,7 @@ public class ByteBufferTestUtis {
         @Expect(buffer.capacity() != capacity)
         @Expect(buffer.limit() != limit)
 
-        largeRetArr = Array<Byte>(size + 30, item: 0)
+        largeRetArr = Array<Byte>(size + 30, repeat: 0)
         getStringAtIndex(buffer, position, largeRetArr, 30, arr.size, value)
         buffer.flip()
         if (position != 0) {
@@ -1423,7 +1423,7 @@ public class ByteBufferTestUtis {
             "After ByteBuffer.get(dst: Array<Byte>, startPos: Int64, length: Int64), buffer: ${buffer}"
         )
 
-        // let retArray = Array<Byte>(len, item: 0)
+        // let retArray = Array<Byte>(len, repeat: 0)
         // dst.copyTo(retArray, startPos, 0, len)
         let retString = String.fromUtf8(dst[startPos..(startPos + len)])
         logger.log(

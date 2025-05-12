@@ -24,13 +24,13 @@
 package hyperion.transport.server
 
 internal import std.io.IOException
-internal import std.socket.ServerSocket
-internal import std.socket.SocketAddress
-internal import std.socket.SocketException
-internal import std.socket.SocketTimeoutException
-internal import std.socket.TcpServerSocket
-internal import std.socket.TcpSocket
-internal import std.time.{Duration, DurationExtension}
+internal import std.net.IPSocketAddress
+internal import std.net.ServerSocket
+internal import std.net.SocketAddress
+internal import std.net.SocketException
+internal import std.net.SocketTimeoutException
+internal import std.net.TcpServerSocket
+internal import std.net.TcpSocket
 internal import hyperion.logadapter.Logger
 internal import hyperion.logadapter.LoggerFactory
 internal import hyperion.logadapter.LogLevel
