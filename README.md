@@ -23,16 +23,23 @@
 Redis仓颉语言客户端SDK：[redis-sdk](https://gitcode.com/Cangjie-TPC/redis-sdk/)项目使用了该TCP框架，并实现了RESP2、RESP3协议的编解码。<br>
 ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 
-## 1.3 编译和测试
+## 1.3 仓颉SDK和分支对应关系
+| 仓颉SDK版本       | 分支                                                                               |
+| -----------------| ---------------------------------------------------------------------------------- |
+| 0.60.5           | [Branch_cj0.60.5](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.60.5)   |
+| 0.53.18 Beta     | [Branch_cj0.53.18](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.53.18) |
+| 0.45.2和0.51.4   | [Branch_cj0.51.4](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.51.4)   |
+
+## 1.4 编译和测试
 工程目录结构<br>
 ```shell
 |---samples  使用Hyperion TCP框架的示例目录
 |---src      Hyperion TCP框架的源码目录
-|---module.json
+|---cjpm.toml
 |---README.md
 ```
 
-### 1.3.1 编译步骤
+### 1.4.1 编译步骤
 清理工程，在工程根目录下运行：<br>
 `$> cjpm clean`
 
@@ -46,11 +53,11 @@ ActiveMQ仓颉语言客户端SDK：acitvemq4cj项目使用了该TCP框架。<br>
 `build/release/hyperion/hyperion.threadpool.cjo`<br>
 `build/release/hyperion/hyperion.transport.cjo`<br>
 
-### 1.3.2 单元测试
+### 1.4.2 单元测试
 在工程根目录下运行：<br>
 `$> cjpm test`
 
-### 1.3.3 运行示例程序
+### 1.4.3 运行示例程序
 编译服务端示例程序，在samples/echo_server目录下运行：<br>
 `$> cjpm build`
 
@@ -133,84 +140,117 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 
 ## <img alt="" src="./docs/images/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
 
-### 3.1 导入Hyperion TCP框架的静态库
-在工程的module.json中引入Hyperion TCP框架的静态库：<br>
+### 3.1 通过源码方式Hyperion TCP框架
+仓颉0.53.4以上版本：在项目的cjpm.toml中添加dependencies引入Hyperion TCP框架依赖：
+
 ```
-  "package_requires": {
-    "package_option": {
-      "hyperion_hyperion.buffer": "${path_to_hyperion_project}/build/release/hyperion/hyperion.buffer.cjo",
-      "hyperion_hyperion.logadapter": "${path_to_hyperion_project}/build/release/hyperion/hyperion.logadapter.cjo",
-      "hyperion_hyperion.objectpool": "${path_to_hyperion_project}/build/release/hyperion/hyperion.objectpool.cjo",
-      "hyperion_hyperion.threadpool": "${path_to_hyperion_project}/build/release/hyperion/hyperion.threadpool.cjo",
-      "hyperion_hyperion.transport": "${path_to_hyperion_project}/build/release/hyperion/hyperion.transport.cjo"
-    },
-    "path_option": []
-  },
+[dependencies]
+  hyperion = {git = "https://gitcode.com/Cangjie-TPC/hyperion.git", branch = "v2.0.0_cj0.53.18", version = "2.0.0"}
 ```
 
-### 3.2 TCP框架客户端和服务端支持的配置
+仓颉0.45.2和0.51.4版本，请参考[Branch_cj0.51.4](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.51.4)分支中的说明。
+
+更新依赖，运行cjpm update会自动下载依赖hyperion项目到~/.cjpm目录下<br>
+`$> cjpm update`
+
+### 3.2 编译Hyperion TCP框架并导入静态库依赖
+
+编译Hyperion TCP框架请参考"1.3.1 编译步骤"
+
+引入编译好的静态库依赖和通过源码方式引入依赖，任意选取一种方式即可。 参考"3.1 通过源码方式引入Redis客户端依赖"。
+
+仓颉0.53.4以上版本，需要先确定平台对应的target-name：<br>
+
+例如Windows X64平台执行`cjc -v`命令返回如下：
+
+```
+$cjc -v
+Cangjie Compiler: 0.53.4 (cjnative)
+Target: x86_64-w64-mingw32
+```
+
+例如Linux X64平台执行`cjc -v`命令返回如下：
+
+```
+$cjc -v
+Cangjie Compiler: 0.53.4 (cjnative)
+Target: x86_64-unknown-linux-gnu
+```
+
+仓颉0.53.4版本，在工程的cjpm.toml中添加平台对应的二进制依赖，以Linux X64为例：
+
+```
+[target.x86_64-unknown-linux-gnu.bin-dependencies.package-option]
+  "hyperion.buffer" = "${path_to_hyperion}/build/release/hyperion/hyperion.buffer.cjo"
+  "hyperion.logadapter" = "${path_to_hyperion}/build/release/hyperion/hyperion.logadapter.cjo"
+  "hyperion.objectpool" = "${path_to_hyperion}/build/release/hyperion/hyperion.objectpool.cjo"
+  "hyperion.threadpool" = "${path_to_hyperion}/build/release/hyperion/hyperion.threadpool.cjo"
+  "hyperion.transport" = "${path_to_hyperion}/build/release/hyperion/hyperion.transport.cjo"
+  "hyperion.transport.server" = "${path_to_hyperion}/build/release/hyperion/hyperion.transport.server.cjo"
+```
+
+仓颉0.45.2和0.51.4版本，请参考[Branch_cj0.51.4](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.51.4)分支中的说明。
+
+### 3.3 TCP框架客户端和服务端支持的配置
 #### 1. 客户端和服务端都支持的配置
 
 ###### Socket配置
 
-| TcpSocketOptions类的属性                              | 作用                      |
-|-------------------------------------------------------|---------------------------|
-| prop port: UInt16                                     | 设置TCP服务端的监听端口   |
-| prop receiveBufferSize: ?Int64                        | 接收缓冲区大小            |
-| prop sendBufferSizeVal: ?Int64                        | 发送缓冲区大小            |
-| prop noDelay: ?Bool                                   | TCP_NODELAY选项           |
-| prop linger: ?Duration                                | SO_LINGER选项             |
-| prop readTimeout: ?Duration                           | Socket读超时时间          |
-| prop writeTimeout: ?Duration                          | Socket写超时时间          |
-| prop idleTimeout: Duration                            | 连接空闲超时时间          |
-
+| TcpSocketOptions类的属性           | 作用            |
+| ------------------------------ | ------------- |
+| prop port: UInt16              | 设置TCP服务端的监听端口 |
+| prop receiveBufferSize: ?Int64 | 接收缓冲区大小       |
+| prop sendBufferSizeVal: ?Int64 | 发送缓冲区大小       |
+| prop noDelay: ?Bool            | TCP_NODELAY选项 |
+| prop linger: ?Duration         | SO_LINGER选项   |
+| prop readTimeout: ?Duration    | Socket读超时时间   |
+| prop writeTimeout: ?Duration   | Socket写超时时间   |
+| prop idleTimeout: Duration     | 连接空闲超时时间      |
 
 ###### Hyperion TCP框架配置
 
-| TcpSocketOptions类的属性                           | 作用                                      | 默认值         |
-|----------------------------------------------------|-------------------------------------------|----------------|
-| prop asyncWrite: Bool                              | 是否开启每个连接一个写线程                | true           |
-| prop sliceExceedBuffer: Bool                       | 是否通过切片方式减少数组拷贝              | true           |
-| prop maxMessageSizeInBytes: Int64                  | 支持处理的消息的最大长度                  | 64M            |
-| prop bufferAllocateSize: Int64                     | 分配的ByteBuffer大小                      | 8192           |
-| * prop usePooledBufferAllocator: Bool              | 是否将ByteBuffer池化重用                  | false          |
-| * prop maxPooledBuffers: Int64                     | 缓存的ByteBuffer的最大数量                | 2048           |
+| TcpSocketOptions类的属性                  | 作用                 | 默认值   |
+| ------------------------------------- | ------------------ | ----- |
+| prop asyncWrite: Bool                 | 是否开启每个连接一个写线程      | true  |
+| prop sliceExceedBuffer: Bool          | 是否通过切片方式减少数组拷贝     | true  |
+| prop maxMessageSizeInBytes: Int64     | 支持处理的消息的最大长度       | 64M   |
+| prop bufferAllocateSize: Int64        | 分配的ByteBuffer大小    | 8192  |
+| * prop usePooledBufferAllocator: Bool | 是否将ByteBuffer池化重用  | false |
+| * prop maxPooledBuffers: Int64        | 缓存的ByteBuffer的最大数量 | 2048  |
 
  标*的为实验性质配置，目前不建议在生产环境中修改这些配置的默认值
 
-
 #### 2. 服务端特有的配置
 
-| EndpointConfig类的属性                                | 作用                      |
-|-------------------------------------------------------|---------------------------|
-| prop address: String                                  | 设置TCP服务端的监听地址   |
-| prop backlogSize: ?Int64                              | backlog队列大小           |
-| prop reuseAddress: ?Bool                              | SO_REUSE_ADDR选项         |
-| prop sendBufferSizeVal: ?Int64                        | 发送缓冲区大小            |
-| prop reusePort: ?Bool                                 | SO_REUSE_PORT选项         |
-| prop acceptTimeout: ?Duration                         | Accept超时时间            |
-
+| EndpointConfig类的属性             | 作用              |
+| ------------------------------ | --------------- |
+| prop address: String           | 设置TCP服务端的监听地址   |
+| prop backlogSize: ?Int64       | backlog队列大小     |
+| prop reuseAddress: ?Bool       | SO_REUSE_ADDR选项 |
+| prop sendBufferSizeVal: ?Int64 | 发送缓冲区大小         |
+| prop reusePort: ?Bool          | SO_REUSE_PORT选项 |
+| prop acceptTimeout: ?Duration  | Accept超时时间      |
 
 #### 3. 客户端特有的配置
 
-| ClientEndpointConfig类的属性                          | 作用                      |
-|-------------------------------------------------------|---------------------------|
-| prop host: String                                     | 设置TCP服务端的监听地址   |
-| prop minConnections: Int64                            | 连接池的最小连接数        |
-| prop maxConnections: Int64                            | 连接池的最大连接数        |
-| prop waitConnectionTimeout: Duration                  | 等待连接超时时间          |
+| ClientEndpointConfig类的属性             | 作用            |
+| ------------------------------------ | ------------- |
+| prop host: String                    | 设置TCP服务端的监听地址 |
+| prop minConnections: Int64           | 连接池的最小连接数     |
+| prop maxConnections: Int64           | 连接池的最大连接数     |
+| prop waitConnectionTimeout: Duration | 等待连接超时时间      |
 
-### 3.3 实现一个回写消息的服务端
-#### 3.3.1 需求
+### 3.4 实现一个回写消息的服务端
+#### 3.4.1 需求
 需求： 回写客户端发送过来的字符串消息<br>
 传输报文：4字节的字符串二进制数组长度+字符串的二进制数组<br>
 
-|  长度  | 说明                 |
-|------|--------------------|
-| 4字节 | 使用utf8编码的字符串的Byte数组的长度|
-| n字节 | 使用utf8编码的字符串的Byte数组|
+| 长度  | 说明                     |
+| --- | ---------------------- |
+| 4字节 | 使用utf8编码的字符串的Byte数组的长度 |
+| n字节 | 使用utf8编码的字符串的Byte数组    |
 
-#### 3.3.2 服务定义
+#### 3.4.2 服务定义
 编写一个回写字符串消息的服务：
 ```cangjie
 public class EchoService {
@@ -222,7 +262,7 @@ public class EchoService {
 }
 ```
 
-#### 3.3.3 实现编解码和调用服务的IoFilter
+#### 3.4.3 实现编解码和调用服务的IoFilter
 编写一个IoFilter，将入栈消息交给EchoService处理：
 ```cangjie
 public class EchoHanlder <: SingularMessageIoFilter {
@@ -267,7 +307,7 @@ public class EchoHanlder <: SingularMessageIoFilter {
 编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，可以直接选用ByteAndStringCodec<br>
 编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，可以直接选用LengthBasedFrameCodec<br>
 
-#### 3.3.4 编写TCP服务端
+#### 3.4.4 编写TCP服务端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
 ```cangjie
     let config = EndpointConfig()
@@ -295,17 +335,17 @@ public class EchoHanlder <: SingularMessageIoFilter {
     tcpEndpoint.start()
 ```
 
-### 3.4 实现一个收发字符串消息的客户端
-#### 3.4.1 需求
+### 3.5 实现一个收发字符串消息的客户端
+#### 3.5.1 需求
 需求： 向服务端发送字符串，并收取字符串响应<br>
 传输报文：4字节的字符串二进制数组长度+字符串的二进制数组<br>
 
-|  长度  | 说明                 |
-|------|--------------------|
-| 4字节 | 使用utf8编码的字符串的Byte数组的长度|
-| n字节 | 使用utf8编码的字符串的Byte数组|
+| 长度  | 说明                     |
+| --- | ---------------------- |
+| 4字节 | 使用utf8编码的字符串的Byte数组的长度 |
+| n字节 | 使用utf8编码的字符串的Byte数组    |
 
-#### 3.4.2 实现接收响应消息的类
+#### 3.5.2 实现接收响应消息的类
 ```cangjie
 public class EchoResponse {
     private var exception: ?Exception = None
@@ -338,7 +378,7 @@ public class EchoResponse {
 }
 ```
 
-#### 3.4.3 实现编解码和调用服务的IoFilter
+#### 3.5.3 实现编解码和调用服务的IoFilter
 编写一个IoFilter，将收取到的消息放入队列中，以便后续获取使用：
 ```cangjie
 public class ClientHandler <: SingularMessageIoFilter {
@@ -405,7 +445,7 @@ public class ClientHandler <: SingularMessageIoFilter {
 编写一个将字符串转换为二进制数组的IoFilter，由于hyperion.transport.ByteAndStringCodec已经实现该功能，可以直接选用ByteAndStringCodec<br>
 编写一个给二进制数组添加报文长度的IoFilter，由于hyperion.transport.LengthBasedFrameCodec已经实现该功能，可以直接选用LengthBasedFrameCodec<br>
 
-#### 3.4.4 编写TCP客户端
+#### 3.5.4 编写TCP客户端
 编写服务端，并添加编解码和调用服务使用的IoFilter：
 ```cangjie
     let config = ClientEndpointConfig()
