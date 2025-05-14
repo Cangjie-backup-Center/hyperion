@@ -2,7 +2,7 @@
 
 [package]
   vendor = "Beijing Baolande Software Corporation"
-  cjc-version = "0.51.4"
+  cjc-version = "0.60.5"
   name = "hyperion"
   description = "Hyperion: A Tcp Transport Implementation"
   version = "2.0.0"
@@ -20,7 +20,7 @@
 # SET PATH=%CANGJIE_STDX_PATH%;%PATH%
 #
 # Linux X64平台环境变量设置示例：
-# export CANGJIE_STDX_PATH= /opt/cangjie-stdx-linux-x64-0.60.5.1/linux_x86_64_llvm/dynamic/stdx
+# export CANGJIE_STDX_PATH=/opt/cangjie-stdx-linux-x64-0.60.5.1/linux_x86_64_llvm/dynamic/stdx
 # export LD_LIBRARY_PATH=$CANGJIE_STDX_PATH:$LD_LIBRARY_PATH
 
 [target]

@@ -2,7 +2,7 @@
 
 [package]
   vendor = "Beijing Baolande Software Corporation"
-  cjc-version = "0.51.4"
+  cjc-version = "0.60.5"
   name = "threadpool_example"
   description = "ThreadPool example"
   version = "2.0.0"
