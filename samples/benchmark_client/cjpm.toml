@@ -14,26 +14,13 @@
   package-configuration = {}
   scripts = {}
 
-[target.x86_64-unknown-linux-gnu.bin-dependencies.package-option]
-  "hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
-  "hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
-  "hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
-  "hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
-  "hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
-  "hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
-
-[target.x86_64-w64-mingw32.bin-dependencies.package-option]
-  "hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
-  "hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
-  "hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
-  "hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
-  "hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
-  "hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
-
-[target.x86_64-apple-darwin.bin-dependencies.package-option]
-  "hyperion.buffer" = "../../build/release/hyperion/hyperion.buffer.cjo"
-  "hyperion.logadapter" = "../../build/release/hyperion/hyperion.logadapter.cjo"
-  "hyperion.objectpool" = "../../build/release/hyperion/hyperion.objectpool.cjo"
-  "hyperion.threadpool" = "../../build/release/hyperion/hyperion.threadpool.cjo"
-  "hyperion.transport" = "../../build/release/hyperion/hyperion.transport.cjo"
-  "hyperion.transport.server" = "../../build/release/hyperion/hyperion.transport.server.cjo"
+[target]
+    [target.x86_64-unknown-linux-gnu]
+        [target.x86_64-unknown-linux-gnu.bin-dependencies]
+            path-option = ["${CANGJIE_STDX_PATH}", "../../build/release/hyperion/"]
+    [target.x86_64-apple-darwin]
+        [target.x86_64-apple-darwin.bin-dependencies]
+            path-option = ["${CANGJIE_STDX_PATH}", "../../build/release/hyperion/"]
+    [target.x86_64-w64-mingw32]
+        [target.x86_64-w64-mingw32.bin-dependencies]
+            path-option = ["${CANGJIE_STDX_PATH}", "../../build/release/hyperion/"]

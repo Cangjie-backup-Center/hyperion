@@ -103,7 +103,7 @@ public class LoggerFactory {
             }
 
             let logger = FactoryDelegateLogger(LoggerFactory.factory, name, level)
-            loggers.put(name, logger)
+            loggers.add(name, logger)
             return logger
         }
     }

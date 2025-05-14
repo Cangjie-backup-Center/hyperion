@@ -29,7 +29,7 @@ package hyperion.logadapter
  * @author yangfuping
  */
 public enum LogLevel {
-    ALL | TRACE | DEBUG | INFO | WARN | ERROR | OFF
+    ALL | TRACE | DEBUG | INFO | WARN | ERROR | FATAL | OFF
 
     public func getLevel(): Int64 {
         match (this) {
@@ -39,7 +39,8 @@ public enum LogLevel {
             case INFO => 300
             case WARN => 400
             case ERROR => 500
-            case OFF => 600
+            case FATAL => 600
+            case OFF => 700
         }
     }
 
@@ -51,6 +52,7 @@ public enum LogLevel {
             case INFO => "INFO"
             case WARN => "WARN"
             case ERROR => "ERROR"
+            case FATAL => "FATAL"
             case OFF => "OFF"
         }
     }
@@ -78,6 +80,8 @@ public interface Logger {
 
     func isErrorEnabled(): Bool
 
+    func isFatalEnabled(): Bool
+
     func trace(message: String): Unit
 
     func trace(message: String, exception: Exception): Unit
@@ -97,6 +101,10 @@ public interface Logger {
     func error(message: String): Unit
 
     func error(message: String, exception: Exception): Unit
+
+    func fatal(message: String): Unit
+
+    func fatal(message: String, exception: Exception): Unit
 
     func setLevel(level: LogLevel): Unit
 

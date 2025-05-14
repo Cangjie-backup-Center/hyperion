@@ -23,7 +23,6 @@
 
 package hyperion.logadapter
 
-
 /**
  * 打印日志到控制台
  *
@@ -76,6 +75,10 @@ public class SimpleLogger <: Logger {
         return LogLevel.ERROR >= this.level
     }
 
+    public override func isFatalEnabled(): Bool {
+        return LogLevel.FATAL >= this.level
+    }
+
     public func trace(message: String): Unit {
         log(LogLevel.TRACE, message)
     }
@@ -114,6 +117,14 @@ public class SimpleLogger <: Logger {
 
     public func error(message: String, exception: Exception): Unit {
         log(LogLevel.ERROR, message, exception)
+    }
+
+    public override func fatal(message: String): Unit {
+        log(LogLevel.FATAL, message)
+    }
+
+    public override func fatal(message: String, exception: Exception): Unit {
+        log(LogLevel.FATAL, message, exception)
     }
 
     public func setLevel(level: LogLevel): Unit {
