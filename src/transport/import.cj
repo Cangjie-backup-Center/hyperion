@@ -44,6 +44,9 @@ internal import std.sync.Monitor
 internal import std.sync.ReentrantMutex
 internal import std.time.DateTime
 internal import std.time.{Duration, DurationExtension}
+internal import net.tls.TlsClientConfig
+internal import net.tls.TlsException
+internal import net.tls.TlsSocket
 internal import hyperion.buffer.ArrayByteBuffer
 internal import hyperion.buffer.ArrayByteBufferAllocator
 internal import hyperion.buffer.ByteBuffer
