@@ -32,6 +32,28 @@ public open class ClientEndpointConfig <: TcpSocketOptions {
     // 服务端监听地址
     private var hostVal: String = "127.0.0.1"
 
+    private var tlsEnabledVal: Bool = false
+
+    private var tlsClientConfigVal: ?TlsClientConfig = None
+
+    public mut prop tlsClientConfig: ?TlsClientConfig {
+        get() {
+            return tlsClientConfigVal
+        }
+        set(value) {
+            this.tlsClientConfigVal = value
+        }
+    }
+
+    public mut prop tlsEnabled: Bool {
+        get() {
+            return tlsEnabledVal
+        }
+        set(value) {
+            this.tlsEnabledVal = value
+        }
+    }
+
     public mut prop host: String {
         get() {
             hostVal
