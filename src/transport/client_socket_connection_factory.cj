@@ -73,9 +73,7 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
 
     private func createConnection(address: IPSocketAddress): Connection {
         try {
-            let socket = TcpSocket(address)
-            socket.connect(timeout: Duration.second * 5)
-            SocketConnection.configSocketOptions(socket, socketOptions)
+            let socket = createSocket(address)
 
             let conn: Connection
             if (let Some(connectionPool) <- connectionPool) {
@@ -111,6 +109,28 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
                 throw ex
             }
             throw PoolException("Failure to create connection to ${address}, error: ${ex.message}", ex)
+        }
+    }
+
+    private func createSocket(address: SocketAddress): StreamingSocket {
+        let tcpSocket = TcpSocket(address)
+        tcpSocket.connect(timeout: Duration.second * 5)
+        SocketConnection.configSocketOptions(tcpSocket, socketOptions)
+        if (!socketOptions.tlsEnabled) {
+            return tcpSocket
+        }
+
+        if (let Some(config) <- socketOptions.tlsClientConfig) {
+            try {
+                let tls = TlsSocket.client(tcpSocket, session: None, clientConfig: config)
+                tls.handshake()
+                return tls
+            } catch (ex: TlsException) {
+                tcpSocket.close()
+                throw PoolException("Failure to create tls connection to ${address}, error: ${ex.message}", ex)
+            }
+        } else {
+            throw PoolException("Failure to create tls connection to ${address}, should provide tlsClientConfig")
         }
     }
 
