@@ -26,8 +26,6 @@ package hyperion.threadpool
 internal import std.collection.ArrayList
 internal import std.collection.concurrent.ArrayBlockingQueue
 internal import std.collection.concurrent.ConcurrentHashMap
-internal import std.time.Duration
-internal import std.time.DurationExtension
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicBool
 internal import std.sync.ReentrantMutex

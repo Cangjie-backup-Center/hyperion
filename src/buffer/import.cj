@@ -25,8 +25,6 @@ package hyperion.buffer
 
 internal import std.collection.concurrent.ArrayBlockingQueue
 internal import std.math.*
-internal import std.math.max
-internal import std.math.min
 internal import std.math.MathExtension
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicInt64

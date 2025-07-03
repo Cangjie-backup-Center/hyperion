@@ -23,8 +23,6 @@
 
 package threadpool_example
 
-internal import std.sync.sleep
-internal import std.time.{Duration, DurationExtension}
 internal import std.sync.ReentrantMutex
 internal import std.sync.AtomicBool
 internal import hyperion.threadpool.Runnable

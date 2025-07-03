@@ -143,7 +143,7 @@ public open class TcpEndpoint <: AbstractEndPoint & Runnable {
                 }
             }
 
-            let bindAdress = SocketAddress(endpointConfig.address, endpointConfig.port)
+            let bindAdress = IPSocketAddress(endpointConfig.address, endpointConfig.port)
 
             let endpoint = TcpServerSocket(bindAt: bindAdress)
             this.configServerSocketOptions(endpoint)

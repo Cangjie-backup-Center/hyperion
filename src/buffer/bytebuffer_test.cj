@@ -770,9 +770,9 @@ public class ByteBufferTest {
         buffer.position(position)
         var message = "This is a sample message"
         var size = ByteBufferTestUtis.putString(buffer, message)
-        var dst = Array<Byte>(size, item: 0)
+        var dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
-        var expandDst = Array<Byte>(size + 5, item: 0)
+        var expandDst = Array<Byte>(size + 5, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 5, size, message)
 
         buffer.position(position)
@@ -785,10 +785,10 @@ public class ByteBufferTest {
         position = buffer.capacity() / 2
         buffer.position(position)
         size = ByteBufferTestUtis.putString(buffer, message)
-        dst = Array<Byte>(size, item: 0)
+        dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
 
-        expandDst = Array<Byte>(size + 7, item: 0)
+        expandDst = Array<Byte>(size + 7, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 7, size, message)
 
         buffer.position(position)
@@ -803,13 +803,13 @@ public class ByteBufferTest {
         buffer.position(position)
         size = ByteBufferTestUtis.putString(buffer, message)
 
-        expandDst = Array<Byte>(size + 12, item: 0)
+        expandDst = Array<Byte>(size + 12, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 12, size, message)
 
         @Assert((buffer.hasRemaining() == false))
         @Assert(buffer.remaining() == 0)
 
-        dst = Array<Byte>(size, item: 0)
+        dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
         buffer.position(position)
         ByteBufferTestUtis.getStringAtPosition(buffer, dst, message)
@@ -827,9 +827,9 @@ public class ByteBufferTest {
         buffer.position(position)
         var message = ByteBufferTestUtis.generateLengthedString(buffer.capacity() - 1)
         var size = ByteBufferTestUtis.putString(buffer, message)
-        var dst = Array<Byte>(size, item: 0)
+        var dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
-        var expandDst = Array<Byte>(size + 5, item: 0)
+        var expandDst = Array<Byte>(size + 5, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 5, size, message)
 
         buffer.position(position)
@@ -844,13 +844,13 @@ public class ByteBufferTest {
         buffer.position(position)
         size = ByteBufferTestUtis.putString(buffer, message)
 
-        expandDst = Array<Byte>(size + 12, item: 0)
+        expandDst = Array<Byte>(size + 12, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 12, size, message)
 
         @Assert((buffer.hasRemaining() == false))
         @Assert(buffer.remaining() == 0)
 
-        dst = Array<Byte>(size, item: 0)
+        dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
         buffer.position(position)
         ByteBufferTestUtis.getStringAtPosition(buffer, dst, message)
@@ -863,9 +863,9 @@ public class ByteBufferTest {
         buffer.position(position)
         message = ByteBufferTestUtis.generateLengthedString(buffer.capacity())
         size = ByteBufferTestUtis.putString(buffer, message)
-        dst = Array<Byte>(size, item: 0)
+        dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
-        expandDst = Array<Byte>(size + 5, item: 0)
+        expandDst = Array<Byte>(size + 5, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 5, size, message)
 
         buffer.position(position)
@@ -880,13 +880,13 @@ public class ByteBufferTest {
         buffer.position(position)
         size = ByteBufferTestUtis.putString(buffer, message)
 
-        expandDst = Array<Byte>(size + 12, item: 0)
+        expandDst = Array<Byte>(size + 12, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, expandDst, 12, size, message)
 
         @Assert((buffer.hasRemaining() == false))
         @Assert(buffer.remaining() == 0)
 
-        dst = Array<Byte>(size, item: 0)
+        dst = Array<Byte>(size, repeat: 0)
         ByteBufferTestUtis.getStringAtIndex(buffer, position, dst, message)
         buffer.position(position)
         ByteBufferTestUtis.getStringAtPosition(buffer, dst, message)

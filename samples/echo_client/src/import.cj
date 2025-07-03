@@ -25,9 +25,6 @@ package echo_client
 
 internal import std.collection.LinkedList
 internal import std.collection.concurrent.BlockingQueue
-internal import std.time.Duration
-internal import std.time.DurationExtension
-internal import std.sync.sleep
 internal import std.sync.AtomicInt32
 internal import hyperion.buffer.ByteBuffer
 internal import hyperion.transport.LengthBasedFrameCodec

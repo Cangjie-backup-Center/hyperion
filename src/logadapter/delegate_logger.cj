@@ -51,6 +51,10 @@ public abstract class AbstractDelegateLogger <: Logger {
         return getDelegate().isErrorEnabled()
     }
 
+    public open func isFatalEnabled(): Bool {
+        return getDelegate().isErrorEnabled()
+    }
+
     public open func trace(message: String): Unit {
         return getDelegate().trace(message)
     }
@@ -88,6 +92,14 @@ public abstract class AbstractDelegateLogger <: Logger {
     }
 
     public open func error(message: String, exception: Exception): Unit {
+        return getDelegate().error(message, exception)
+    }
+
+    public open func fatal(message: String): Unit {
+        return getDelegate().error(message)
+    }
+
+    public open func fatal(message: String, exception: Exception): Unit {
         return getDelegate().error(message, exception)
     }
 

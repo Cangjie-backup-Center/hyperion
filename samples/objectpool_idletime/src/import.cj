@@ -23,8 +23,6 @@
 
 package objectpool_idletime
 
-internal import std.sync.sleep
-internal import std.time.{Duration, DurationExtension}
 internal import std.random.Random
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicBool

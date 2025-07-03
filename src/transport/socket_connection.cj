@@ -114,7 +114,7 @@ public open class SocketConnection <: Connection {
 
     public func addListener(listener: ConnectionLister): Unit {
         checkOpen()
-        listeners.append(listener)
+        listeners.addLast(listener)
     }
 
     public func getReadCompletionHandler(): ?ReadCompletionHandler {
@@ -130,10 +130,11 @@ public open class SocketConnection <: Connection {
         if (readCompletionHandler.compareAndSwap(None, handler)) {
             return handler
         } else {
-            return readCompletionHandler.load().getOrThrow(
-                {
-                => return TransportException("Failure to obtain ReadCompletionHandler")
-            })
+            return readCompletionHandler
+                .load()
+                .getOrThrow({
+                    => return TransportException("Failure to obtain ReadCompletionHandler")
+                })
         }
     }
 
@@ -372,7 +373,7 @@ public open class SocketConnection <: Connection {
     }
 
     public func gatheringWrite(gatheredBuffers: Array<ByteBuffer>): Unit {
-        let complex = Array<Array<Byte>>(gatheredBuffers.size, item: Array<Byte>())
+        let complex = Array<Array<Byte>>(gatheredBuffers.size, repeat: Array<Byte>())
         for (i in 0..gatheredBuffers.size) {
             complex[i] = gatheredBuffers[i].toArray()
         }
@@ -385,7 +386,7 @@ public open class SocketConnection <: Connection {
     }
 
     public func gatheringWrite(gatheredBuffers: Array<ByteBuffer>, promise: WriteBeforePromise): Unit {
-        let complex = Array<Array<Byte>>(gatheredBuffers.size, item: Array<Byte>())
+        let complex = Array<Array<Byte>>(gatheredBuffers.size, repeat: Array<Byte>())
         for (i in 0..gatheredBuffers.size) {
             complex[i] = gatheredBuffers[i].toArray()
         }
@@ -673,7 +674,12 @@ public open class SocketConnection <: Connection {
     }
 
     public open func simpleName() {
-        return "L${localAddress.port}-R${remoteAddress.port}"
+        if (let Some(localAddress) <- (localAddress as IPSocketAddress)) {
+            if (let Some(remoteAddress) <- (remoteAddress as IPSocketAddress)) {
+                return "L${localAddress.port}-R${remoteAddress.port}"
+            }
+        }
+        return "L${localAddress}-R${remoteAddress}"
     }
 
     @OverflowWrapping

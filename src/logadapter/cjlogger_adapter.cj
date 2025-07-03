@@ -41,14 +41,17 @@ public class CJLoggerFactory <: ILoggerFactory {
 
 /**
  * 适配std模块中的log.Logger
- * 
+ *
  * @author yangfuping
  */
 public class CJLoggerAdater <: Logger {
-    private let delegate: CJSimpleLogger
+    private var delegate: CJSimpleLogger
+    private var cjLogLevel: CJLogLevel
 
     public init(name: String, level: LogLevel, outputStream: OutputStream) {
-        this.delegate = CJSimpleLogger(name, toCJLoggerLevel(level), outputStream)
+        this.delegate = CJSimpleLogger(outputStream)
+        this.cjLogLevel = toCJLoggerLevel(level)
+        delegate.level = cjLogLevel
     }
 
     public static func toCJLoggerLevel(logLevel: LogLevel): CJLogLevel {
@@ -59,40 +62,47 @@ public class CJLoggerAdater <: Logger {
             case INFO => CJLogLevel.INFO
             case WARN => CJLogLevel.WARN
             case ERROR => CJLogLevel.ERROR
+            case FATAL => CJLogLevel.FATAL
             case OFF => CJLogLevel.OFF
         }
     }
 
     public static func toLoggerLevel(cjlogLevel: CJLogLevel): LogLevel {
-        match (cjlogLevel) {
-            case ALL => LogLevel.ALL
-            case TRACE => LogLevel.TRACE
-            case DEBUG => LogLevel.DEBUG
-            case INFO => LogLevel.INFO
-            case WARN => LogLevel.WARN
-            case ERROR => LogLevel.ERROR
-            case OFF => LogLevel.OFF
+        match (cjlogLevel.name) {
+            case "ALL" => LogLevel.ALL
+            case "TRACE" => LogLevel.TRACE
+            case "DEBUG" => LogLevel.DEBUG
+            case "INFO" => LogLevel.INFO
+            case "WARN" => LogLevel.WARN
+            case "ERROR" => LogLevel.ERROR
+            case "FATAL" => LogLevel.FATAL
+            case "OFF" => LogLevel.OFF
+            case _ => LogLevel.INFO
         }
     }
 
     public func isTraceEnabled(): Bool {
-        return LogLevel.TRACE >= toLoggerLevel(delegate.level)
+        return LogLevel.TRACE >= toLoggerLevel(cjLogLevel)
     }
 
     public func isDebugEnabled(): Bool {
-        return LogLevel.DEBUG >= toLoggerLevel(delegate.level)
+        return LogLevel.DEBUG >= toLoggerLevel(cjLogLevel)
     }
 
     public func isInfoEnabled(): Bool {
-        return LogLevel.INFO >= toLoggerLevel(delegate.level)
+        return LogLevel.INFO >= toLoggerLevel(cjLogLevel)
     }
 
     public func isWarnEnabled(): Bool {
-        return LogLevel.WARN >= toLoggerLevel(delegate.level)
+        return LogLevel.WARN >= toLoggerLevel(cjLogLevel)
     }
 
     public func isErrorEnabled(): Bool {
-        return LogLevel.ERROR >= toLoggerLevel(delegate.level)
+        return LogLevel.ERROR >= toLoggerLevel(cjLogLevel)
+    }
+
+    public func isFatalEnabled(): Bool {
+        return LogLevel.FATAL >= toLoggerLevel(cjLogLevel)
     }
 
     public func trace(message: String): Unit {
@@ -155,8 +165,22 @@ public class CJLoggerAdater <: Logger {
         delegate.error(builder.toString())
     }
 
+    public func fatal(message: String): Unit {
+        return delegate.fatal(message)
+    }
+
+    public func fatal(message: String, exception: Exception): Unit {
+        let builder = StringBuilder()
+        builder.append(message)
+        builder.append(DefaultSimpleLogFormatter.LINE_SEPARATOR)
+        DefaultSimpleLogFormatter.formatException(builder, exception)
+        delegate.fatal(builder.toString())
+    }
+
     public func setLevel(level: LogLevel): Unit {
-        delegate.level = toCJLoggerLevel(level)
+        let cjLogLevel = toCJLoggerLevel(level)
+        this.cjLogLevel = cjLogLevel
+        delegate.level = cjLogLevel
     }
 
     public func getLevel(): LogLevel {
@@ -180,6 +204,8 @@ public class CJLoggerAdater <: Logger {
     }
 
     public func setOutput(outputstream: OutputStream): Unit {
-        delegate.setOutput(outputstream)
+        let cjSimpleLogger = CJSimpleLogger(outputstream)
+        cjSimpleLogger.level = this.cjLogLevel
+        this.delegate = cjSimpleLogger
     }
 }
