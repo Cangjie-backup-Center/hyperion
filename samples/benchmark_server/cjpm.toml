@@ -2,10 +2,10 @@
 
 [package]
   vendor = "Beijing Baolande Software Corporation"
-  cjc-version = "0.60.5"
+  cjc-version = "1.0.0"
   name = "benchmark_server"
   description = "BenchMark server"
-  version = "2.0.0"
+  version = "3.0.0"
   compile-option = "-O2"
   link-option = ""
   output-type = "executable"

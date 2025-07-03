@@ -26,6 +26,7 @@ ActiveMQ仓颉语言客户端SDK：[acitvemq4cj](https://gitcode.com/Cangjie-TPC
 ## 1.3 仓颉SDK和分支对应关系
 | 仓颉SDK版本       | 分支                                                                               |
 | -----------------| ---------------------------------------------------------------------------------- |
+| 1.0.0 LTS        | [master](https://gitcode.com/Cangjie-TPC/hyperion/tree/master)                     |
 | 0.60.5           | [Branch_cj0.60.5](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.60.5)   |
 | 0.53.18 Beta     | [Branch_cj0.53.18](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.53.18) |
 | 0.45.2和0.51.4   | [Branch_cj0.51.4](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.51.4)   |
@@ -141,11 +142,20 @@ Hyperion TCP框架的的编解码模块的架构图如下：<br>
 ## <img alt="" src="./docs/images/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
 
 ### 3.1 通过源码方式Hyperion TCP框架
-仓颉0.53.4以上版本：在项目的cjpm.toml中添加dependencies引入Hyperion TCP框架依赖：
+
+仓颉1.0.0 LTS版本：在项目的cjpm.toml中添加dependencies引入Hyperion TCP框架依赖：
 
 ```
 [dependencies]
-  hyperion = {git = "https://gitcode.com/Cangjie-TPC/hyperion.git", branch = "v2.0.0_cj0.53.18", version = "2.0.0"}
+  hyperion = {git = "https://gitcode.com/Cangjie-TPC/hyperion.git", branch = "master", version = "3.0.0"}
+```
+
+
+仓颉0.53.18 beta版本：在项目的cjpm.toml中添加dependencies引入Hyperion TCP框架依赖：
+
+```
+[dependencies]
+  hyperion = {git = "https://gitcode.com/Cangjie-TPC/hyperion.git", branch = "Branch_cj0.53.18", version = "2.0.0"}
 ```
 
 仓颉0.45.2和0.51.4版本，请参考[Branch_cj0.51.4](https://gitcode.com/Cangjie-TPC/hyperion/tree/Branch_cj0.51.4)分支中的说明。

@@ -2,10 +2,10 @@
 
 [package]
   vendor = "Beijing Baolande Software Corporation"
-  cjc-version = "0.60.5"
+  cjc-version = "1.0.0"
   name = "benchmark_client_pooled_conn"
   description = "BenchMark client with pooled connection"
-  version = "2.0.0"
+  version = "3.0.0"
   compile-option = "-O2"
   link-option = ""
   output-type = "executable"

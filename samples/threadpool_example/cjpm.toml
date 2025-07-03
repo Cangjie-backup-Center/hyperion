@@ -2,10 +2,10 @@
 
 [package]
   vendor = "Beijing Baolande Software Corporation"
-  cjc-version = "0.60.5"
+  cjc-version = "1.0.0"
   name = "threadpool_example"
   description = "ThreadPool example"
-  version = "2.0.0"
+  version = "3.0.0"
   compile-option = "-g -O0"
   link-option = ""
   output-type = "executable"

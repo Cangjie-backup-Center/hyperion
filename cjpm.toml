@@ -2,10 +2,10 @@
 
 [package]
   vendor = "Beijing Baolande Software Corporation"
-  cjc-version = "0.60.5"
+  cjc-version = "1.0.0"
   name = "hyperion"
   description = "Hyperion: A Tcp Transport Implementation"
-  version = "2.0.0"
+  version = "3.0.0"
   compile-option = ""
   link-option = ""
   output-type = "static"
