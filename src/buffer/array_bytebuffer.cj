@@ -57,7 +57,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         )
 
         this.skipBytes = 0
-        this.bufferVal = Array<Byte>(initialSize, item: 0)
+        this.bufferVal = Array<Byte>(initialSize, repeat: 0)
         this.refCounted = None<ReferenceCounted>
     }
 
@@ -71,7 +71,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         )
 
         this.skipBytes = 0
-        this.bufferVal = Array<Byte>(initialSize, item: 0)
+        this.bufferVal = Array<Byte>(initialSize, repeat: 0)
         this.refCounted = None<ReferenceCounted>
     }
 
@@ -91,7 +91,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
         )
 
         this.skipBytes = 0
-        this.bufferVal = Array<Byte>(initialSize, item: 0)
+        this.bufferVal = Array<Byte>(initialSize, repeat: 0)
         this.refCounted = refCounted
     }
 
@@ -421,7 +421,7 @@ public open class ArrayByteBuffer <: ByteBuffer & ToString {
             newCapicity = max(bufferVal.size << 1, needCapicity)
         }
 
-        let expandBuffer = Array<Byte>(newCapicity, item: 0)
+        let expandBuffer = Array<Byte>(newCapicity, repeat: 0)
         bufferVal.copyTo(expandBuffer, 0, 0, bufferVal.size)
         if (limitVal == capacityVal) {
             // 调整limit值为newCapicity

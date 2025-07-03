@@ -38,7 +38,7 @@ public class ReadCompletion {
     }
 
     public func setAttribute(name: String, value: Any): Unit {
-        attributes.put(name, value)
+        attributes.add(name, value)
     }
 }
 
@@ -61,7 +61,7 @@ public class ReadCompletionHandler {
      * 添加读完报文之后的回调器
      */
     public func addListener(listener: ReadCompletionListener): Unit {
-        listeners.append(listener)
+        listeners.addLast(listener)
     }
 
     /**

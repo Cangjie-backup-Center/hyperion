@@ -63,7 +63,7 @@ public open class ProtocolCodecResult<T> {
     protected let messages = LinkedList<T>()
 
     public func offer(message: T): Unit {
-        messages.append(message)
+        messages.addLast(message)
     }
 
     public func getMessages(): LinkedList<T> {
@@ -71,7 +71,7 @@ public open class ProtocolCodecResult<T> {
     }
 
     public func takeMessages(): ?T {
-        return messages.popFirst()
+        return messages.removeFirst()
     }
 }
 

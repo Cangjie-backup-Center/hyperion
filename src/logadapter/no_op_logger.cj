@@ -60,6 +60,10 @@ public class NoOpLogger <: Logger {
         return false
     }
 
+    public override func isFatalEnabled(): Bool {
+        return false
+    }
+
     public override func trace(message: String): Unit {
     }
 
@@ -88,6 +92,12 @@ public class NoOpLogger <: Logger {
     }
 
     public override func error(message: String, exception: Exception): Unit {
+    }
+
+    public override func fatal(message: String): Unit {
+    }
+
+    public override func fatal(message: String, exception: Exception): Unit {
     }
 
     public override func setLevel(level: LogLevel): Unit {

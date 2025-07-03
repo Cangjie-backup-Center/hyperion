@@ -35,19 +35,18 @@ let PORT_ARG = "--port"
 let THREAD_COUNT_ARG = "--threadCount"
 let TOTAL_REQUEST_COUNT = "--totalRequestCount"
 let MAX_CONNECTIONS = "--maxConnections"
-let LONG_ARG_LIST: Array<String> = Array<String>(
-    ["host=", "port=", "threadCount=", "totalRequestCount=", "maxConnections="])
+let LONG_ARG_LIST: Array<String> = 
+    ["host=", "port=", "threadCount=", "totalRequestCount=", "maxConnections="]
 
 /**
  * 
  * @author yangfuping
  */
-main() {
+main(args: Array<String>) {
     // LoggerFactory.setLevel(LogLevel.TRACE)
     println(
         "Usage: pooled_conn_benchmark_client/build/release/bin/main --host=127.0.0.1 --port=8090 --maxConnections=1 --threadCount=100 --totalRequestCount=10000000"
     )
-    let args = getArgs()
     if (args.size > 0) {
         println("Command line args: ${args}")
     }

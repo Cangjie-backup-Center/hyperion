@@ -138,9 +138,9 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
     private func addIdleObject(pooledObj: PooledObject<T>) {
         synchronized(idleObjectsMonitor) {
             if (poolConfig.lifo) {
-                idleObjects.prepend(pooledObj)
+                idleObjects.addFirst(pooledObj)
             } else {
-                idleObjects.append(pooledObj)
+                idleObjects.addLast(pooledObj)
             }
 
             idleObjectsMonitor.notify()
@@ -196,7 +196,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
         synchronized(idleObjectsMonitor) {
             // 取队列头节点
-            if (let Some(pooledObj) <- idleObjects.popFirst()) {
+            if (let Some(pooledObj) <- idleObjects.removeFirst()) {
                 var valid = true
                 if (poolConfig.testOnBorrow) {
                     valid = objectFactory.validObject(pooledObj)
@@ -234,7 +234,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
 
                 idleObjectsMonitor.wait(timeout: waitTime * Duration.nanosecond)
 
-                if (let Some(pooledObj) <- idleObjects.popFirst()) {
+                if (let Some(pooledObj) <- idleObjects.removeFirst()) {
                     var valid = true
                     if (poolConfig.testOnBorrow) {
                         valid = objectFactory.validObject(pooledObj)
@@ -278,9 +278,9 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
             if (valid) {
                 synchronized(idleObjectsMonitor) {
                     if (poolConfig.lifo) {
-                        idleObjects.prepend(pooledObj)
+                        idleObjects.addFirst(pooledObj)
                     } else {
-                        idleObjects.append(pooledObj)
+                        idleObjects.addLast(pooledObj)
                     }
 
                     idleObjectsMonitor.notify()
@@ -318,14 +318,14 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
      */
     public func invalidateAll(): Unit {
         synchronized(idleObjectsMonitor) {
-            while (let Some(pooledObj) <- idleObjects.popFirst()) {
+            while (let Some(pooledObj) <- idleObjects.removeFirst()) {
                 destoryObject(pooledObj, PoolActions.INVALIDATION)
             }
         }
 
         let removeEntries = ArrayList<PooledObject<T>>()
         for ((obj, pooledObj) in allObjects) {
-            removeEntries.append(pooledObj)
+            removeEntries.add(pooledObj)
         }
 
         for (pooledObj in removeEntries) {
@@ -370,12 +370,12 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
                 let idle = idleObject.checkIdleAndSetExpireTime()
 
                 if (poolConfig.testWhileIdle && !objectFactory.validObject(idleObject)) {
-                    invalidEntries.append(idleObject)
+                    invalidEntries.add(idleObject)
                     continue
                 }
 
                 if ((idle && idleObject.isExpired()) && idleObjects.size - expireEntries.size > poolConfig.minActiveSize) {
-                    expireEntries.append(idleObject)
+                    expireEntries.add(idleObject)
                 }
             }
 

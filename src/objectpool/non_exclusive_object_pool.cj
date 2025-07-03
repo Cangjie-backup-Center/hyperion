@@ -408,7 +408,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
         let removeEntries = ArrayList<PooledObject<T>>()
         for (i in 0..sharedObjects.size) {
             if (let Some(pooledObj) <- sharedObjects[i].load()) {
-                removeEntries.append(pooledObj)
+                removeEntries.add(pooledObj)
                 sharedObjects[i].store(None)
                 destoryObject(pooledObj, PoolActions.INVALIDATION)
             }
@@ -444,14 +444,14 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
                 let idle = sharedObject.checkIdleAndSetExpireTime()
                 if (poolConfig.testWhileIdle && !objectFactory.validObject(sharedObject)) {
                     sharedObjects[i].store(None)
-                    invalidEntries.append(sharedObject)
+                    invalidEntries.add(sharedObject)
                     continue
                 }
 
                 if ((idle && sharedObject.isExpired()) && createAndActiveCount.load() - expireEntries.size > poolConfig.
                     minActiveSize) {
                     sharedObjects[i].store(None)
-                    expireEntries.append(sharedObject)
+                    expireEntries.add(sharedObject)
                     continue
                 }
             }
