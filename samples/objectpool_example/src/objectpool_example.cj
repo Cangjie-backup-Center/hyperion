@@ -24,7 +24,7 @@
 package objectpool_example
 
 let random = Random(128)
-let printMutex = ReentrantMutex()
+let printMutex = Mutex()
 let running = AtomicBool(true)
 
 /**
@@ -74,7 +74,7 @@ public func logMessage(msg: String) {
  * 正常使用连接的任务
  */
 public class UseConnectionTask <: Runnable {
-    private static let mutex = ReentrantMutex()
+    private static let mutex = Mutex()
 
     private let connectionPool: ObjectPool<MyConnection>
 
@@ -98,7 +98,7 @@ public class UseConnectionTask <: Runnable {
  * 模拟让连接底层被关闭的任务
  */
 public class CloseConnectionTask <: Runnable {
-    private static let mutex = ReentrantMutex()
+    private static let mutex = Mutex()
 
     private let connectionPool: ObjectPool<MyConnection>
 
@@ -124,7 +124,7 @@ public class CloseConnectionTask <: Runnable {
  * 模拟让连接失效的任务
  */
 public class InvalidConnectionTask <: Runnable {
-    private static let mutex = ReentrantMutex()
+    private static let mutex = Mutex()
 
     private let connectionPool: ObjectPool<MyConnection>
 

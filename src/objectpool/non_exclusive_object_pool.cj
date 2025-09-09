@@ -58,7 +58,11 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
 
     private let initialized = AtomicBool(false)
 
-    private let notEmptyMonitor = Monitor()
+    private let poolMutex = Mutex()
+
+    private let notEmptyMonitor = synchronized(poolMutex) {
+        poolMutex.condition()
+    }
 
     private let closed = AtomicBool(false)
 
@@ -137,7 +141,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
                 }
 
                 pooledObj.config(poolConfig)
-                allObjects.put(pooledObj.value, pooledObj)
+                allObjects.add(pooledObj.value, pooledObj)
                 created = true
 
                 logPoolAction(pooledObj, PoolActions.CREATE_ACTION)
@@ -192,7 +196,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
 
                     // 增加活跃对象数
                     activeCount.fetchAdd(1)
-                    synchronized(notEmptyMonitor) {
+                    synchronized(poolMutex) {
                         notEmptyMonitor.notifyAll()
                     }
                     return
@@ -318,7 +322,7 @@ public class NonExclusiveObjectPool<T> <: ObjectPool<T> where T <: Hashable & Eq
             }
 
             let waitTime = expireTime - currentTime
-            synchronized(notEmptyMonitor) {
+            synchronized(poolMutex) {
                 if (activeCount.load() == 0) {
                     notEmptyMonitor.wait(timeout: waitTime * Duration.nanosecond)
                 }

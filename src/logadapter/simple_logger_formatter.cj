@@ -67,7 +67,7 @@ public open class DefaultSimpleLogFormatter <: SimpleLogFormatter {
 
     public static func formatDateTime(dateTime: DateTime): String {
         let year = dateTime.year
-        let month = dateTime.monthValue
+        let month = dateTime.month.toInteger()
         let day = dateTime.dayOfMonth
         let hour = dateTime.hour
         let minute = dateTime.minute

@@ -58,7 +58,7 @@ public class WriteEventLoopHandler {
 
     private let connection: SocketConnection
 
-    private let writeQueue: BlockingQueue<WriteEvent>
+    private let writeQueue: LinkedBlockingQueue<WriteEvent>
 
     private let writeBuffer: ByteBuffer
 
@@ -66,7 +66,7 @@ public class WriteEventLoopHandler {
 
     public init(connection: SocketConnection, options: TcpSocketOptions) {
         this.connection = connection
-        this.writeQueue = BlockingQueue<WriteEvent>(options.writeQueueSize)
+        this.writeQueue = LinkedBlockingQueue<WriteEvent>(options.writeQueueSize)
         this.writeBuffer = ByteBuffer.allocate(options.writeBufferSize, expandSupport: false)
         if (options.writeThreadIdleTimeout > Duration.Zero) {
             this.writeThreadIdleTimeout = writeThreadIdleTimeout
@@ -74,7 +74,7 @@ public class WriteEventLoopHandler {
     }
 
     public func offerWriteEvent(writeEvent: WriteEvent) {
-        writeQueue.enqueue(writeEvent)
+        writeQueue.add(writeEvent)
         ensureWriteThread()
     }
 
@@ -103,7 +103,7 @@ public class WriteEventLoopHandler {
     public func writeEventLoop() {
         try {
             while (true) {
-                while (let Some(writeEvent) <- writeQueue.tryDequeue()) {
+                while (let Some(writeEvent) <- writeQueue.tryRemove()) {
                     if (let Some(promise) <- writeEvent.promise) {
                         promise.beforeWrite()
                     }
@@ -191,7 +191,7 @@ public class WriteEventLoopHandler {
         var remainingTime = writeThreadIdleTimeout.toMilliseconds()
         while (remainingTime > 0) {
             // BlockingQueue.dequeue(Duration) 可能存在队列不为空也阻塞Duration超时时间的情况
-            if (let Some(writeEvent) <- writeQueue.dequeue(Duration.millisecond * 100)) {
+            if (let Some(writeEvent) <- writeQueue.remove(Duration.millisecond * 100)) {
                 return writeEvent
             }
 
@@ -208,7 +208,7 @@ public class WriteEventLoopHandler {
         }
 
         if (!connection.isClosed()) {
-            if (let Some(head) <- writeQueue.head()) {
+            if (let Some(head) <- writeQueue.peek()) {
                 ensureWriteThread()
             }
         }

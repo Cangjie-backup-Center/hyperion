@@ -34,7 +34,7 @@ public class CJLoggerFactory <: ILoggerFactory {
         if (let Some(outputStream) <- LoggerFactory.getOutputStream()) {
             return CJLoggerAdater(name, LoggerFactory.getLevel(), outputStream)
         } else {
-            return CJLoggerAdater(name, LoggerFactory.getLevel(), Console.stdOut)
+            return CJLoggerAdater(name, LoggerFactory.getLevel(), getStdOut())
         }
     }
 }

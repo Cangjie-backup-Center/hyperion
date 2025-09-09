@@ -26,7 +26,7 @@ package objectpool_idletime
 internal import std.random.Random
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicBool
-internal import std.sync.ReentrantMutex
+internal import std.sync.Mutex
 internal import hyperion.logadapter.*
 internal import hyperion.objectpool.*
 internal import hyperion.threadpool.*

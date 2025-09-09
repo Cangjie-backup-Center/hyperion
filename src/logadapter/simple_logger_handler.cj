@@ -65,7 +65,7 @@ public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
 
     private let pollLogRecordTimeout = Duration.second * 3
 
-    private let updateStreamLock = ReentrantMutex()
+    private let updateStreamLock = Mutex()
 
     public init(logFormatter: SimpleLogFormatter, outputStream: OutputStream) {
         this.logFormatter = logFormatter
@@ -92,11 +92,11 @@ public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
             initialize()
         }
 
-        if (pendingLogRecords.tryEnqueue(logRecord)) {
+        if (pendingLogRecords.tryAdd(logRecord)) {
             return
         }
 
-        pendingLogRecords.enqueue(logRecord)
+        pendingLogRecords.add(logRecord)
     }
 
     public func updateStream(outputStream: OutputStream): Unit {
@@ -132,7 +132,7 @@ public open class SimpleStreamLoggerHandler <: StreamLoggerHandler {
 
     protected open func log() {
         while (running.load()) {
-            if (let Some(logRecord) <- pendingLogRecords.dequeue(pollLogRecordTimeout)) {
+            if (let Some(logRecord) <- pendingLogRecords.remove(pollLogRecordTimeout)) {
                 let message = logFormatter.format(logRecord)
                 try {
                     let localWriter = writer.load()
