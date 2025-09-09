@@ -392,15 +392,15 @@ public class EchoResponse {
 编写一个IoFilter，将收取到的消息放入队列中，以便后续获取使用：
 ```cangjie
 public class ClientHandler <: SingularMessageIoFilter {
-    private let messages = BlockingQueue<EchoResponse>()
+    private let messages = LinkedBlockingQueue<EchoResponse>()
 
     public func takeMessage(): String {
-        let echoResponse = messages.dequeue()
+        let echoResponse = messages.remove()
         return echoResponse.getMessage()
     }
 
     public func takeMessage(timeout: Duration): ?String {
-        if (let Some(echoResponse) <- messages.dequeue(timeout)) {
+        if (let Some(echoResponse) <- messages.remove(timeout)) {
             return echoResponse.getMessage()
         }
 

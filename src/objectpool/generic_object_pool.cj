@@ -40,7 +40,11 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
      */
     private let idleObjects: LinkedList<PooledObject<T>>
 
-    private let idleObjectsMonitor = Monitor()
+    private let poolMutex = Mutex()
+
+    private let idleObjectsMonitor = synchronized(poolMutex) {
+        poolMutex.condition()
+    }
 
     private let allObjects = ConcurrentHashMap<T, PooledObject<T>>()
 
@@ -119,7 +123,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
                 let pooledObj = objectFactory.createObject()
                 pooledObj.config(poolConfig)
                 created = true
-                allObjects.put(pooledObj.value, pooledObj)
+                allObjects.add(pooledObj.value, pooledObj)
 
                 logPoolAction(pooledObj, PoolActions.CREATE_ACTION)
                 return pooledObj
@@ -136,7 +140,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
     }
 
     private func addIdleObject(pooledObj: PooledObject<T>) {
-        synchronized(idleObjectsMonitor) {
+        synchronized(poolMutex) {
             if (poolConfig.lifo) {
                 idleObjects.addFirst(pooledObj)
             } else {
@@ -194,7 +198,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
             }
         }
 
-        synchronized(idleObjectsMonitor) {
+        synchronized(poolMutex) {
             // 取队列头节点
             if (let Some(pooledObj) <- idleObjects.removeFirst()) {
                 var valid = true
@@ -276,7 +280,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
             }
 
             if (valid) {
-                synchronized(idleObjectsMonitor) {
+                synchronized(poolMutex) {
                     if (poolConfig.lifo) {
                         idleObjects.addFirst(pooledObj)
                     } else {
@@ -317,7 +321,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
      * @throws PoolException
      */
     public func invalidateAll(): Unit {
-        synchronized(idleObjectsMonitor) {
+        synchronized(poolMutex) {
             while (let Some(pooledObj) <- idleObjects.removeFirst()) {
                 destoryObject(pooledObj, PoolActions.INVALIDATION)
             }
@@ -365,7 +369,7 @@ public class GenericObjectPool<T> <: ObjectPool<T> where T <: Hashable & Equatab
             return false
         }
 
-        synchronized(idleObjectsMonitor) {
+        synchronized(poolMutex) {
             for (idleObject in idleObjects) {
                 let idle = idleObject.checkIdleAndSetExpireTime()
 

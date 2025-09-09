@@ -23,7 +23,7 @@
 
 package threadpool_example
 
-internal import std.sync.ReentrantMutex
+internal import std.sync.Mutex
 internal import std.sync.AtomicBool
 internal import hyperion.threadpool.Runnable
 internal import hyperion.threadpool.ThreadPoolFactory

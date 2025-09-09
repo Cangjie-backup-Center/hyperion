@@ -26,7 +26,7 @@ package hyperion.logadapter
 internal import std.collection.concurrent.ArrayBlockingQueue
 internal import std.collection.concurrent.ConcurrentHashMap
 internal import std.collection.ArrayList
-internal import std.console.Console
+internal import std.env.getStdOut
 internal import std.convert.Formattable
 internal import std.io.OutputStream
 internal import std.io.StringWriter
@@ -34,7 +34,7 @@ internal import std.sync.AtomicInt64
 internal import std.sync.AtomicBool
 internal import std.sync.AtomicOptionReference
 internal import std.sync.AtomicReference
-internal import std.sync.ReentrantMutex
+internal import std.sync.Mutex
 internal import std.time.DateTime
 internal import stdx.log.Logger as CJLogger
 internal import stdx.log.LogLevel as CJLogLevel

@@ -51,7 +51,7 @@ public open class ThreadPool {
     }
 
     public open func addTask(task: Runnable) {
-        workQueue.enqueue(task)
+        workQueue.add(task)
 
         if (logger.isLoggable(LogLevel.TRACE)) {
             logger.log(LogLevel.DEBUG, "Add a task to workqueue, queue size: ${workQueue.size}")
@@ -73,7 +73,7 @@ public open class ThreadPool {
             if (runningThreads.compareAndSwap(threads, threads + 1)) {
                 let executorName = "${config.name}-${threadIdGen.fetchAdd(1)}"
                 let executor: TaskExecutor = TaskExecutor(executorName, this)
-                executors.put(executorName, executor)
+                executors.add(executorName, executor)
                 let fut: Future<Any> = spawn {
                     Thread.currentThread.name = executorName
                     executor.run()
@@ -90,7 +90,7 @@ public open class ThreadPool {
         var result: ?Runnable
         try {
             waitingThreads.fetchAdd(1)
-            result = workQueue.dequeue(config.threadIdleTimeout)
+            result = workQueue.remove(config.threadIdleTimeout)
         } finally {
             waitingThreads.fetchSub(1)
         }

@@ -172,7 +172,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
 
     public open func allocate(capacity: Int64): ArrayByteBuffer {
         if (capacity <= allocateSize) {
-            if (let Some(buffer) <- queue.tryDequeue()) {
+            if (let Some(buffer) <- queue.tryRemove()) {
                 buffer.retain()
                 return buffer
             }
@@ -200,7 +200,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
 
     public open func allocate(capacity: Int64, expandSupport: Bool): ArrayByteBuffer {
         if (capacity <= allocateSize && !expandSupport) {
-            if (let Some(buffer) <- queue.tryDequeue()) {
+            if (let Some(buffer) <- queue.tryRemove()) {
                 // 增加引用数
                 buffer.retain()
                 return buffer
@@ -230,7 +230,7 @@ public open class PooledArrayByteBufferAllocator <: ArrayByteBufferAllocator {
     protected open func returnBuffer(buffer: ArrayByteBuffer): Unit {
         if (queue.size < maxPooledBuffers) {
             // 加入队列重新利用
-            if (queue.tryEnqueue(buffer)) {
+            if (queue.tryAdd(buffer)) {
                 if (logger.isTraceEnabled()) {
                     logger.log(LogLevel.TRACE, "Return Pooled ByteBuffer: ${buffer}, queue size: ${queue.size}")
                 }

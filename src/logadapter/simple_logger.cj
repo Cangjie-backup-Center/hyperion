@@ -39,7 +39,7 @@ public class SimpleLogger <: Logger {
         this(
             name,
             LogLevel.INFO,
-            SimpleStreamLoggerHandler(DefaultSimpleLogFormatter(), Console.stdOut)
+            SimpleStreamLoggerHandler(DefaultSimpleLogFormatter(), getStdOut())
         )
     }
 

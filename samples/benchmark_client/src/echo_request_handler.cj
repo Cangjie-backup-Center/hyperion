@@ -79,7 +79,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
             context.offerMessage(writeMessage)
 
             let requestMap = getRequestMap(session.connection)
-            requestMap.put(echoRequest.getMessageId(), echoRequest)
+            requestMap.add(echoRequest.getMessageId(), echoRequest)
         } else {
             let exception = Exception("Only accept string message")
             context.exceptionCaught(exception)
@@ -100,7 +100,7 @@ public class EchoRequestHandler <: SingularMessageIoFilter {
         }
 
         let createdRequestMap = ConcurrentHashMap<Int64, EchoRequest>()
-        requestMap = allRequestsMap.putIfAbsent(conn, createdRequestMap)
+        requestMap = allRequestsMap.addIfAbsent(conn, createdRequestMap)
         if (let Some(requestMap) <- requestMap) {
             return requestMap
         } else {

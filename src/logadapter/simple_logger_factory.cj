@@ -34,7 +34,7 @@ public class SimpleLoggerFactory <: ILoggerFactory {
 
     private static var logHandler: ?SimpleLoggerHandler = None
 
-    private static let simpleLoggerMutex = ReentrantMutex()
+    private static let simpleLoggerMutex = Mutex()
 
     public static func setLoggerHanlder(logHandler: SimpleLoggerHandler) {
         synchronized(simpleLoggerMutex) {
@@ -57,7 +57,7 @@ public class SimpleLoggerFactory <: ILoggerFactory {
                 logHandler = handler
                 return handler
             } else {
-                let handler = SimpleStreamLoggerHandler(logFormatter, Console.stdOut)
+                let handler = SimpleStreamLoggerHandler(logFormatter, getStdOut())
                 logHandler = handler
                 return handler
             }

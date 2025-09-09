@@ -24,7 +24,7 @@
 package echo_client
 
 internal import std.collection.LinkedList
-internal import std.collection.concurrent.BlockingQueue
+internal import std.collection.concurrent.LinkedBlockingQueue
 internal import std.sync.AtomicInt32
 internal import hyperion.buffer.ByteBuffer
 internal import hyperion.transport.LengthBasedFrameCodec
@@ -32,7 +32,6 @@ internal import hyperion.transport.LengthBasedFrameEncoder
 internal import hyperion.transport.LengthBasedFrameDecoder
 internal import hyperion.transport.ProtocolCodecFilter
 internal import hyperion.transport.ByteAndStringCodec
-internal import hyperion.transport.ProtocolCodecFilter
 internal import hyperion.transport.Session
 internal import hyperion.transport.IoFilter
 internal import hyperion.transport.IoFilterContext

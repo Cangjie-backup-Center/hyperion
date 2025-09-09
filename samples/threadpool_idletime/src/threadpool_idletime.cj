@@ -79,7 +79,7 @@ main() {
 public class SimpleTask <: Runnable {
     private let id: Int64
 
-    private static let mutex = ReentrantMutex()
+    private static let mutex = Mutex()
 
     public init(id: Int64) {
         this.id = id
