@@ -25,7 +25,7 @@ package benchmark_client_pooled_conn
 
 internal import std.argopt.ArgOpt
 internal import std.collection.LinkedList
-internal import std.collection.concurrent.BlockingQueue
+internal import std.collection.concurrent.LinkedBlockingQueue
 internal import std.collection.concurrent.ConcurrentHashMap
 internal import std.convert.Formattable
 internal import std.convert.Parsable
@@ -33,7 +33,8 @@ internal import std.runtime.GC
 internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.Barrier
-internal import std.sync.Monitor
+internal import std.sync.Condition
+internal import std.sync.Mutex
 internal import std.time.DateTime
 internal import hyperion.logadapter.*
 internal import hyperion.buffer.ByteBuffer

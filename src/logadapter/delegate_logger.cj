@@ -161,7 +161,7 @@ public open class FactoryDelegateLogger <: AbstractDelegateLogger {
 
     private var delegate: ?Logger = None
 
-    private let mutex = ReentrantMutex()
+    private let mutex = Mutex()
 
     public init(factory: ILoggerFactory, name: String, level: LogLevel) {
         this.factory = factory

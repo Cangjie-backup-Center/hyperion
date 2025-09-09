@@ -28,7 +28,7 @@ internal import std.collection.concurrent.ArrayBlockingQueue
 internal import std.collection.concurrent.ConcurrentHashMap
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicBool
-internal import std.sync.ReentrantMutex
+internal import std.sync.Mutex
 internal import hyperion.logadapter.Logger
 internal import hyperion.logadapter.LoggerFactory
 internal import hyperion.logadapter.LogLevel

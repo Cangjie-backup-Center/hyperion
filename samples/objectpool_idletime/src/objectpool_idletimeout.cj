@@ -24,7 +24,7 @@
 package objectpool_idletime
 
 let random = Random(128)
-let printMutex = ReentrantMutex()
+let printMutex = Mutex()
 let running = AtomicBool(true)
 
 /**
@@ -87,7 +87,7 @@ public func logMessage(msg: String) {
  * 正常使用连接的任务
  */
 public class UseConnectionTask <: Runnable {
-    private static let mutex = ReentrantMutex()
+    private static let mutex = Mutex()
 
     private let connectionPool: ObjectPool<MyConnection>
 

@@ -47,7 +47,7 @@ public open class SocketConnection <: Connection {
 
     private let listeners = LinkedList<ConnectionLister>()
 
-    private let writeLock = ReentrantMutex()
+    private let writeLock = Mutex()
 
     private let readCompletionHandler = AtomicOptionReference<ReadCompletionHandler>()
 

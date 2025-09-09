@@ -45,7 +45,7 @@ public class LoggerFactory {
 
     private static let loggers = ConcurrentHashMap<String, FactoryDelegateLogger>()
 
-    private static let logMutex = ReentrantMutex()
+    private static let logMutex = Mutex()
 
     public static func setLevel(level: LogLevel) {
         LoggerFactory.level = level

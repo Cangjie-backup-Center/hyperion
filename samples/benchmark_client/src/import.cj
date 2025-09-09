@@ -26,7 +26,7 @@ package benchmark_client
 internal import std.argopt.ArgOpt
 internal import std.collection.LinkedList
 internal import std.collection.ArrayList
-internal import std.collection.concurrent.BlockingQueue
+internal import std.collection.concurrent.LinkedBlockingQueue
 internal import std.collection.concurrent.ConcurrentHashMap
 internal import std.convert.Formattable
 internal import std.convert.Parsable
@@ -35,7 +35,8 @@ internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicUInt64
 internal import std.sync.Barrier
-internal import std.sync.Monitor
+internal import std.sync.Condition
+internal import std.sync.Mutex
 internal import std.time.DateTime
 
 internal import hyperion.logadapter.*
@@ -46,7 +47,6 @@ internal import hyperion.transport.LengthBasedFrameEncoder
 internal import hyperion.transport.LengthBasedFrameDecoder
 internal import hyperion.transport.ProtocolCodecFilter
 internal import hyperion.transport.ByteAndStringCodec
-internal import hyperion.transport.ProtocolCodecFilter
 internal import hyperion.transport.Session
 internal import hyperion.transport.IoFilter
 internal import hyperion.transport.IoFilterContext

@@ -55,20 +55,20 @@ public class EchoRequest <: ToString {
 
     public func setResponse(response: EchoResponse) {
         this.response = response
-        synchronized(monitor) {
-            monitor.notify()
+        synchronized(monitor.mutex) {
+            monitor.condition.notify()
         }
     }
 
     public func setException(exception: Exception) {
         this.response = response
-        synchronized(monitor) {
-            monitor.notify()
+        synchronized(monitor.mutex) {
+            monitor.condition.notify()
         }
     }
 
     public func waitForResponse(): EchoResponse {
-        synchronized(monitor) {
+        synchronized(monitor.mutex) {
             while (true) {
                 if (let Some(exception) <- exception) {
                     throw exception
@@ -77,7 +77,7 @@ public class EchoRequest <: ToString {
                 if (let Some(response) <- response) {
                     return response
                 } else {
-                    monitor.wait()
+                    monitor.condition.wait()
                 }
             }
         }

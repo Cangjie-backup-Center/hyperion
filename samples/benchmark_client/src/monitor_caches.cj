@@ -30,15 +30,23 @@ package benchmark_client
  */
 public class MonitorCaches {
     // 使用ThreadLocal缓存Monitor
-    private static let monitor = ThreadLocal<Monitor>()
+    private static let monitor = ThreadLocal<MutexAndCondition>()
 
     public static func getMonitor() {
         if (let Some(monitor) <- monitor.get()) {
             return monitor
         } else {
-            let monitor = Monitor()
+            let mutex = Mutex()
+            let condition = synchronized(mutex) {
+                mutex.condition()
+            }
+            let monitor = MutexAndCondition(mutex, condition)
             MonitorCaches.monitor.set(monitor)
             return monitor
         }
     }
+}
+
+public class MutexAndCondition {
+    public MutexAndCondition(public let mutex: Mutex, public let condition: Condition) {}
 }

@@ -118,15 +118,15 @@ public class EchoResponse {
 }
 
 public class ClientHandler <: SingularMessageIoFilter {
-    private let messages = BlockingQueue<EchoResponse>()
+    private let messages = LinkedBlockingQueue<EchoResponse>()
 
     public func takeMessage(): String {
-        let echoResponse = messages.dequeue()
+        let echoResponse = messages.remove()
         return echoResponse.getMessage()
     }
 
     public func takeMessage(timeout: Duration): ?String {
-        if (let Some(echoResponse) <- messages.dequeue(timeout)) {
+        if (let Some(echoResponse) <- messages.remove(timeout)) {
             return echoResponse.getMessage()
         }
 
@@ -146,14 +146,14 @@ public class ClientHandler <: SingularMessageIoFilter {
         }
 
         // 添加到messages队列中，不再交给下一个IoFilter处理
-        messages.enqueue(echoResponse)
+        messages.add(echoResponse)
     }
 
     public func processInboundException(context: IoFilterContext, session: Session, ex: Exception) {
         let echoResponse = EchoResponse()
         echoResponse.setException(ex)
         // 添加到messages队列中，不再交给下一个IoFilter处理
-        messages.enqueue(echoResponse)
+        messages.add(echoResponse)
     }
 
     /**

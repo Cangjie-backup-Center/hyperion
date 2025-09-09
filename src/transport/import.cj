@@ -26,8 +26,8 @@ package hyperion.transport
 internal import std.collection.ArrayList
 internal import std.collection.LinkedList
 internal import std.collection.HashMap
-internal import std.collection.concurrent.BlockingQueue
 internal import std.collection.concurrent.ConcurrentHashMap
+internal import std.collection.concurrent.LinkedBlockingQueue
 internal import std.math.MathExtension
 internal import std.io.InputStream
 internal import std.io.IOException
@@ -42,7 +42,7 @@ internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicOptionReference
 internal import std.sync.Monitor
-internal import std.sync.ReentrantMutex
+internal import std.sync.Mutex
 internal import std.time.DateTime
 internal import stdx.net.tls.TlsClientConfig
 internal import stdx.net.tls.TlsException

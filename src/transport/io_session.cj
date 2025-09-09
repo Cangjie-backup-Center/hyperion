@@ -166,14 +166,14 @@ public open class DefaultSession <: Session {
     public open func setAttribute(name: String, value: Any): Unit {
         checkStatus()
         if (let Some(map) <- attributes.load()) {
-            map.put(name, value)
+            map.add(name, value)
         } else {
             let map = ConcurrentHashMap<String, Any>()
             if (attributes.compareAndSwap(None, map)) {
-                map.put(name, value)
+                map.add(name, value)
             } else {
                 if (let Some(map) <- attributes.load()) {
-                    map.put(name, value)
+                    map.add(name, value)
                 }
             }
         }
@@ -318,7 +318,7 @@ public open class DefaultSession <: Session {
  * @author yangfuping
  */
 public open class DefaultIoSession <: DefaultSession & IoSession {
-    private let messages = BlockingQueue<Any>()
+    private let messages = LinkedBlockingQueue<Any>()
 
     public init(connection: Connection, filterChain: IoFilterChain) {
         super(connection, filterChain)
@@ -350,10 +350,10 @@ public open class DefaultIoSession <: DefaultSession & IoSession {
     }
 
     public open func takeMessage(): ?Any {
-        return messages.tryDequeue()
+        return messages.tryRemove()
     }
 
     public open func takeMessage(timeout: Duration): ?Any {
-        return messages.dequeue(timeout)
+        return messages.remove(timeout)
     }
 }

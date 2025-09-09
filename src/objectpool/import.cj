@@ -30,12 +30,9 @@ internal import std.sync.AtomicBool
 internal import std.sync.AtomicInt64
 internal import std.sync.AtomicOptionReference
 internal import std.time.DateTime
-internal import std.sync.AtomicBool
-internal import std.sync.AtomicInt64
 internal import std.sync.AtomicUInt64
-internal import std.sync.AtomicOptionReference
-internal import std.sync.Monitor
-internal import std.time.DateTime
+internal import std.sync.Condition
+internal import std.sync.Mutex
 internal import hyperion.logadapter.CauseEmbedded
 internal import hyperion.logadapter.Logger
 internal import hyperion.logadapter.LoggerFactory
