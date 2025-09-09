@@ -24,7 +24,7 @@
     [target.x86_64-apple-darwin]
         [target.x86_64-apple-darwin.bin-dependencies]
             path-option = ["${CANGJIE_STDX_PATH}", "../../build/release/hyperion/"]
-    [target.target.aarch64-apple-darwin]
+    [target.aarch64-apple-darwin]
         [target.aarch64-apple-darwin.bin-dependencies]
             path-option = ["${CANGJIE_STDX_PATH}", "../../build/release/hyperion/"]
     [target.x86_64-w64-mingw32]
