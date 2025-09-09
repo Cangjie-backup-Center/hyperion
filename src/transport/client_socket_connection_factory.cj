@@ -67,7 +67,8 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
      * 创建Socket连接
      */
     private func createConnection(): Connection {
-        let address = IPSocketAddress(socketOptions.host, socketOptions.port)
+        let ipAddress = resolveIpAddress(socketOptions.host)
+        let address = IPSocketAddress(ipAddress, socketOptions.port)
         return createConnection(address)
     }
 
@@ -132,6 +133,19 @@ public class ClientSocketConnectionFactory <: PooledObjectFactory<Connection> {
         } else {
             throw PoolException("Failure to create tls connection to ${address}, should provide tlsClientConfig")
         }
+    }
+
+    private func resolveIpAddress(host: String): IPAddress {
+        if (let Some(ipAddress) <- IPAddress.tryParse(host)) {
+            return ipAddress
+        }
+
+        let ipAddresses = IPAddress.resolve(host)
+        if (ipAddresses.size > 1) {
+            return ipAddresses[0]
+        }
+
+        throw PoolException("Failure to resolve IPAddress for ${host}")
     }
 
     /*

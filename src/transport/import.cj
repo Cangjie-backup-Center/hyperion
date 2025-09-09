@@ -32,6 +32,7 @@ internal import std.math.MathExtension
 internal import std.io.InputStream
 internal import std.io.IOException
 internal import std.io.OutputStream
+internal import std.net.IPAddress
 internal import std.net.IPSocketAddress
 internal import std.net.SocketAddress
 internal import std.net.SocketException
